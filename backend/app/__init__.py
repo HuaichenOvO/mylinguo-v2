@@ -1,0 +1,2 @@
+"""MyLinguo backend application package."""
+
