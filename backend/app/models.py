@@ -103,6 +103,7 @@ class Sense(Base):
         nullable=False,
     )
     definition: Mapped[str] = mapped_column(Text, nullable=False)
+    phonetic: Mapped[str] = mapped_column(String(255), nullable=False)
     part_of_speech: Mapped[Optional[str]] = mapped_column(String(64))
     example: Mapped[Optional[str]] = mapped_column(Text)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

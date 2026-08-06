@@ -15,6 +15,16 @@ python backend/manage.py serve --reload
 API 文档位于 <http://127.0.0.1:8000/docs>。SQLite 数据文件会自动创建在
 `backend/data/app.db`。
 
+## 部署阶段加载样板数据
+
+样板数据不是用户写接口的一部分。部署数据库时运行：
+
+```bash
+backend/.venv/bin/python backend/deploy/load_sample_data.py
+```
+
+数据内容和加载规则见 `backend/deploy/README.md`。
+
 ## CLI 调用样板接口
 
 服务器启动后，在另一个终端运行：

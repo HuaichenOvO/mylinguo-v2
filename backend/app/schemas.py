@@ -48,6 +48,7 @@ class SenseObjectKeyResponse(OrmResponse):
 class SenseResponse(OrmResponse):
     id: int
     definition: str
+    phonetic: str
     part_of_speech: Optional[str] = None
     example: Optional[str] = None
     position: int
