@@ -6,9 +6,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .database import close_db, get_session, init_db
 from .models import KeyValue
+from .routers import word_books, words
 from .schemas import HealthResponse, ItemResponse, SetItemResponse, ValueInput
 
-
+# 依赖注入和参数校验，为了修饰下面接口接收的参数
 SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 KeyPath = Annotated[str, Path(min_length=1, max_length=255)]
 
@@ -22,10 +23,13 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="MyLinguo Backend",
-    description="FastAPI + SQLAlchemy key/value starter API",
+    description="FastAPI + SQLAlchemy vocabulary API",
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.include_router(word_books.router)
+app.include_router(words.router)
 
 
 @app.get("/", tags=["meta"])
@@ -78,4 +82,3 @@ async def set_item(
 
     await session.commit()
     return SetItemResponse(key=item.key, value=item.value, created=created)
-

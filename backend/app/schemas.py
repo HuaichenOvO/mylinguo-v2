@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ValueInput(BaseModel):
@@ -17,3 +19,54 @@ class SetItemResponse(ItemResponse):
 class HealthResponse(BaseModel):
     status: str
 
+
+class OrmResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class WordBookSummary(OrmResponse):
+    id: int
+    name: str
+    description: Optional[str] = None
+
+
+class WordSummary(OrmResponse):
+    id: int
+    text: str
+    normalized_text: str
+    language_code: str
+
+
+class SenseObjectKeyResponse(OrmResponse):
+    id: int
+    object_key: str
+    object_type: str
+    mime_type: Optional[str] = None
+    position: int
+
+
+class SenseResponse(OrmResponse):
+    id: int
+    definition: str
+    part_of_speech: Optional[str] = None
+    example: Optional[str] = None
+    position: int
+    object_keys: list[SenseObjectKeyResponse] = Field(default_factory=list)
+
+
+class WordBookEntryResponse(BaseModel):
+    entry_id: int
+    position: int
+    note: Optional[str] = None
+    word: WordSummary
+    senses: list[SenseResponse] = Field(default_factory=list)
+
+
+class WordBookContentsResponse(BaseModel):
+    word_book: WordBookSummary
+    entries: list[WordBookEntryResponse] = Field(default_factory=list)
+
+
+class WordSensesResponse(BaseModel):
+    word: WordSummary
+    senses: list[SenseResponse] = Field(default_factory=list)
