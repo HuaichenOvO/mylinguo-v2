@@ -35,6 +35,7 @@ Word 1 ── N Sense 1 ── N SenseObjectKey
 - `id`：整数主键。
 - `word_id`：所属 Word，删除 Word 时级联删除。
 - `definition`：释义，非空。
+- `phonetic`：该 Sense 对应的音标，非空；同一 Word 的不同 Sense 可以使用不同音标。
 - `part_of_speech`、`example`：可选词性及例句。
 - `position`：Word 内的释义顺序。
 - `created_at`、`updated_at`：创建及更新时间。
