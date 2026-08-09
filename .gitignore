@@ -1,2 +1,7 @@
 # macOS metadata files at any depth
 .DS_Store
+
+# Python test artifacts
+.pytest_cache/
+__pycache__/
+*.py[cod]

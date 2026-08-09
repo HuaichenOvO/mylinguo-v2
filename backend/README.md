@@ -25,6 +25,17 @@ backend/.venv/bin/python backend/deploy/load_sample_data.py
 
 数据内容和加载规则见 `backend/deploy/README.md`。
 
+## 运行后端测试
+
+测试使用独立的临时 SQLite，不会修改 `backend/data/app.db`。
+
+```bash
+backend/.venv/bin/python -m pip install \
+  -r backend/requirements.txt \
+  -r backend/requirements-dev.txt
+backend/.venv/bin/python -m pytest
+```
+
 ## CLI 调用样板接口
 
 服务器启动后，在另一个终端运行：
