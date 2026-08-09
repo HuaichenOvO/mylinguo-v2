@@ -87,7 +87,7 @@ Sense”。DataStore 只保存上次打开的单词书等轻量用户偏好，�
 
 ### Takeaway
 
-- 书内页面只展示 `WordBookEntry` 明确选择的 Sense；单词详情页展示 Word 的全部 Sense。
+- 书内页面展示 `WordBookEntry.learning_definition`，并只把该 Entry 明确选择的 Sense 作为来源数据；单词详情页展示 Word 的全部 Sense。
 - Room 是客户端业务数据的单一可观察来源，网络失败时可继续展示已有缓存。
 - DataStore 不替代 Room，也不保存成组单词或释义。
 - Android 构建链采用 AGP 9.1.1、Gradle 9.3.1、Hilt 2.59.2 和 JDK 21；
@@ -145,6 +145,8 @@ Fragment View 重建或屏幕旋转导致相同 HTTP 请求被重复发送。完
 - 一套释义题以 `word_book_entry_id` 为学习对象，三个阶段共同覆盖该 Entry 选中的全部 Sense。
 - 保留 `WordBookEntrySense` 作为 `learning_definition` 的标准 Sense 来源关系；新增或修改关联不会自动改写合并释义，内容维护流程必须同步校验二者。
 - MVP 不创建静态 `WordBookQuestion`。题目在创建学习流程时从 Entry 生成，干扰项优先从同一本书的其他 Entry 抽取。
+- API 为每道题返回正确答案和不少于 5 个候选干扰项；客户端每次展示时抽取 3 个干扰项，与正确答案混排并负责判题。
+- `visual_to_zh` 由客户端从 Entry 所选 Sense 的视觉素材中随机取一个；无素材时使用客户端兜底。
 - 题目快照是否持久化到 Session 相关表，等 Session 生命周期和恢复规则确认后再决定。
 - `SenseObjectKey` 继续关联 `Sense`，本次不调整。
 
@@ -154,3 +156,54 @@ Fragment View 重建或屏幕旋转导致相同 HTTP 请求被重复发送。完
 - `Sense.definition` 是标准释义内容，`WordBookEntry.learning_definition` 是面向某本书的学习文案，两者允许粒度和措辞不同。
 - 同一个 Word 在两本书里有两个不同 Entry，因此可以拥有不同的 `learning_definition`，但每个 Entry 仍只生成一套三阶段题。
 - 将来只有在题目出现人工题面、人工干扰项、禁用阶段或版本审核等独立内容后，才考虑静态题目表。
+
+## 初学组大小与循环队列
+
+- 日期：2026-08-09
+- 状态：产品草案已采用
+
+### 纠结点与依据
+
+一次 Session 可以选择较多 Entry，但若全部同时进入答题循环，会增加工作记忆负担。三阶段题还需要明确是整组统一推进，还是每个 Entry 独立推进，以及答错后恢复到哪个阶段。
+
+### 结论
+
+- 单组数量范围为 5～80，默认值为 15；设置页通过滑动菜单以 5 个词为步长调整默认值。
+- 客户端维护待激活队列和循环队列；循环队列最多同时激活 10 个不同的 `WordBookEntry`，完成一个后再补入一个。
+- 每个 Entry 独立维护 `correct_streak`：`0`、`1`、`2` 分别对应 `visual_to_zh`、`en_to_zh`、`zh_to_en`，不同 Entry 的阶段可以交错。
+- 任一阶段答错都会将该 Entry 的 `correct_streak` 清零，并在后移后从第一阶段重新开始；连续答对三个阶段后通过。
+- 答对但尚未通过的 Entry 进入下一阶段并放到循环队列队尾。
+- 一本书中的 Entry 分为 `未学`、`复习中`、`已熟记` 三个互斥状态桶；`已熟记` 不再进入该书的“未学”或“复习”。
+
+### Takeaway
+
+- 队列容量按激活的 Entry 数计算，不按 Session 总词数或预生成题目总数计算。
+- `correct_streak` 同时承担连续正确计数和当前阶段索引；答错不是只重复当前阶段。
+- Session 是否持久化以及断线恢复等生命周期规则不属于选词与答题规则文档，后续在 Session 设计中单独确定。
+
+## FSRS 风格算法的 MVP 参数语义
+
+- 日期：2026-08-09
+- 状态：MVP 已采用
+
+### 纠结点与依据
+
+复习算法草案仍缺少部分初值和边界语义，并混用了概率形式的目标保持率与以天为单位的 Stability。MVP 希望先采用简单、可执行的规则，暂不以机器学习、历史数据回放或标准 FSRS 拟合为上线前置条件。
+
+### 结论
+
+- `difficulty` 初始值统一为 5；每次更新后裁剪到 \([0,10]\)，再四舍五入保留一位小数。将来可以为不同单词设置不同初值。
+- MVP 不显式计算 `retrievability` 或目标保持率，直接使用 `review_interval_days = stability_days`。
+- `review_count` 按 Entry 计数：初学或复习 Session 完成后增加一次；同一 Session 内因答错重复出题不会重复计数。
+- \(P=3\) 视为通过，不发生 lapse。
+- 新 Entry 的初始状态为 `(difficulty, stability_days, review_count, lapse_count) = (5, 5, 0, 0)`。
+- 先计算未经上限裁剪的 `raw_stability_days`；若其超过 180 天，则标记为熟记，实际保存值最高为 181 天。恰好 180 天时尚未熟记。
+- 表现指标按单个 Entry 聚合。每个 Entry 都有三个基础阶段，答错产生的额外作答是表现差异，不额外按题数归一化。
+- 答题时间由客户端统计题目页前台时长；页面切换和后台时间不计，`visual_to_zh` 扣除实际视频播放时长，音频播放时长不扣除。
+- MVP 接受人工权重、未显式使用 \(R(t)\) 以及早期 lapse 随后续成功逐渐稀释等算法取舍，数据校准与模型替换留作后续优化。
+
+### Takeaway
+
+- `stability_days` 同时是下一次复习间隔；熟记后不再生成 `next_review_at`。
+- 熟记判断必须使用封顶前的原始 Stability，否则保存值封顶后无法再满足“超过 180 天”。
+- `stability_days` 的保存上限是 181 天，熟记判断仍使用封顶前的原始值是否超过 180 天。
