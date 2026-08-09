@@ -29,7 +29,7 @@ curl -sS http://127.0.0.1:8000/health \
 | `GET` | `/` | 获取服务入口信息 |
 | `GET` | `/health` | 健康检查 |
 | `GET` | `/api/word-books` | 获取全部单词书 |
-| `GET` | `/api/word-books/{word_book_id}/words` | 获取一本单词书的全部 Entry、Word 和书内 Sense |
+| `GET` | `/api/word-books/{word_book_id}/words` | 获取一本单词书的全部 Entry、书内学习释义、Word 和 Sense 来源 |
 | `GET` | `/api/words/{word_id}/senses` | 获取一个 Word 的全部 Sense |
 | `GET` | `/api/items/{key}` | 读取早期 KeyValue 样板数据 |
 | `PUT` | `/api/items/{key}` | 新增或更新早期 KeyValue 样板数据 |
@@ -76,6 +76,7 @@ curl -sS http://127.0.0.1:8000/api/word-books/1/words \
   "entries": [
     {
       "entry_id": 1,
+      "learning_definition": "银行；金融机构",
       "position": 1,
       "note": "本书只收录 bank 的金融释义。",
       "word": {
@@ -108,7 +109,7 @@ curl -sS http://127.0.0.1:8000/api/word-books/1/words \
 }
 ```
 
-此接口只返回该 WordBookEntry 明确选择的 Sense，不会返回 Word 的其他释义。WordBook 不存在时返回 `404`。
+`learning_definition` 是该 WordBookEntry 用于书内展示和生成释义题的合并释义。`senses` 只返回其来源 Sense，不会返回 Word 的其他释义。WordBook 不存在时返回 `404`。
 
 ### 获取一个单词的全部释义
 
@@ -144,6 +145,15 @@ curl -sS http://127.0.0.1:8000/api/words/1/senses \
           "position": 1
         }
       ]
+    },
+    {
+      "id": 2,
+      "definition": "河岸；河堤",
+      "phonetic": "/bæŋk/",
+      "part_of_speech": "noun",
+      "example": "They sat on the river bank.",
+      "position": 2,
+      "object_keys": []
     }
   ]
 }

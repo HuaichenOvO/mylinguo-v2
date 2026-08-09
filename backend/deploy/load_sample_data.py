@@ -142,6 +142,7 @@ async def load_sample_data() -> dict[str, Any]:
                     entry = WordBookEntry(
                         word_book_id=word_book.id,
                         word_id=word.id,
+                        learning_definition=entry_data["learning_definition"],
                         position=entry_data["position"],
                         note=entry_data.get("note"),
                     )
@@ -149,6 +150,7 @@ async def load_sample_data() -> dict[str, Any]:
                     await session.flush()
                     created["word_book_entries"] += 1
                 else:
+                    entry.learning_definition = entry_data["learning_definition"]
                     entry.position = entry_data["position"]
                     entry.note = entry_data.get("note")
 

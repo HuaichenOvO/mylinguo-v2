@@ -154,6 +154,7 @@ class WordBookEntry(Base):
         ForeignKey("words.id", ondelete="CASCADE"),
         nullable=False,
     )
+    learning_definition: Mapped[str] = mapped_column(Text, nullable=False)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     note: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(

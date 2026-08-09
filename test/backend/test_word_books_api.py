@@ -32,6 +32,7 @@ def test_word_book_contents_are_ordered_and_only_include_selected_senses(
     assert [entry.word.text for entry in contents.entries] == ["apple", "bank"]
 
     bank_entry = contents.entries[1]
+    assert bank_entry.learning_definition == "银行；金融机构"
     assert bank_entry.note == "只选择金融释义"
     assert [sense.id for sense in bank_entry.senses] == [
         seeded_vocabulary["financial_sense_id"]

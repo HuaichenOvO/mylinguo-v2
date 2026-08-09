@@ -110,12 +110,17 @@ def seeded_vocabulary() -> dict[str, int]:
             apple.senses.append(fruit_sense)
 
             word_book = WordBook(name="测试单词书", description="pytest fixture")
-            apple_entry = WordBookEntry(word=apple, position=1)
+            apple_entry = WordBookEntry(
+                word=apple,
+                learning_definition="苹果",
+                position=1,
+            )
             apple_entry.sense_links.append(
                 WordBookEntrySense(sense=fruit_sense, position=1)
             )
             bank_entry = WordBookEntry(
                 word=bank,
+                learning_definition="银行；金融机构",
                 position=2,
                 note="只选择金融释义",
             )

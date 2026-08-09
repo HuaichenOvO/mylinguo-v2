@@ -121,3 +121,36 @@ Fragment View 重建或屏幕旋转导致相同 HTTP 请求被重复发送。完
 - Fragment 的 View 可以销毁和重建，但同一 Fragment 实例的 ViewModel 会保留请求结果。
 - 空列表、连接失败、超时、非 2xx、404、5xx、JSON/字段异常均必须落入明确兜底状态。
 - 当前直接网络读取是阶段性实现，不推翻 Room 作为最终客户端业务数据来源的既定方向。
+
+## 书内合并释义与释义题粒度
+
+- 日期：2026-08-09
+- 状态：MVP 已采用
+
+### 纠结点
+
+同一个 Word 在不同 WordBook 中可能选择不同的 Sense 集合。若每个 Sense 分别生成一套题，会让一个多义词产生多套三阶段释义题；若每次出题都从 `WordBookEntrySense` 聚合 Sense 文本，又会把内容合并逻辑放进高频读取路径。还需要决定是否提前创建静态 `WordBookQuestion`。
+
+### 依据
+
+- 产品希望一本书中的一个单词始终只有一套三阶段释义题，而不是每个 Sense 一套。
+- 不同词书可为同一个 Word 选择不同的 Sense 集合，所以合并后的学习释义属于 `WordBookEntry`，不属于全局 `Word`。
+- `WordBookEntrySense` 仍能保留书内学习释义对应哪些标准 Sense，并继续支持 Sense 级音频、图片等资源。
+- 三阶段题面和答案目前都可以从 `Word.text`、`WordBookEntry.learning_definition` 及关联资源按规则生成；静态题目表尚未承载独立的人工内容。
+- Session 的持久化、断线恢复和作答记录结构仍未最终确认，不应在本次改动中提前固化。
+
+### 结论
+
+- 在 `WordBookEntry` 增加非空 `learning_definition`，保存该书对这个单词采用的、已经合并编辑好的学习释义。
+- 一套释义题以 `word_book_entry_id` 为学习对象，三个阶段共同覆盖该 Entry 选中的全部 Sense。
+- 保留 `WordBookEntrySense` 作为 `learning_definition` 的标准 Sense 来源关系；新增或修改关联不会自动改写合并释义，内容维护流程必须同步校验二者。
+- MVP 不创建静态 `WordBookQuestion`。题目在创建学习流程时从 Entry 生成，干扰项优先从同一本书的其他 Entry 抽取。
+- 题目快照是否持久化到 Session 相关表，等 Session 生命周期和恢复规则确认后再决定。
+- `SenseObjectKey` 继续关联 `Sense`，本次不调整。
+
+### Takeaway
+
+- 书内列表和出题直接读取 `WordBookEntry.learning_definition`，不需要在请求路径上合并多个 Sense 的文本。
+- `Sense.definition` 是标准释义内容，`WordBookEntry.learning_definition` 是面向某本书的学习文案，两者允许粒度和措辞不同。
+- 同一个 Word 在两本书里有两个不同 Entry，因此可以拥有不同的 `learning_definition`，但每个 Entry 仍只生成一套三阶段题。
+- 将来只有在题目出现人工题面、人工干扰项、禁用阶段或版本审核等独立内容后，才考虑静态题目表。

@@ -30,3 +30,14 @@ def test_deployment_sample_loader_is_idempotent_and_queryable(
         "/ˈrek.ɚd/",
         "/rɪˈkɔːrd/",
     ]
+
+    book_response = client.get(
+        f"/api/word-books/{first['word_book_ids']['基础英语']}/words"
+    )
+    assert book_response.status_code == 200
+    record_entry = next(
+        entry
+        for entry in book_response.json()["entries"]
+        if entry["word"]["text"] == "record"
+    )
+    assert record_entry["learning_definition"] == "记录；唱片；录制"

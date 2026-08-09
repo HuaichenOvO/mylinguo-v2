@@ -35,6 +35,7 @@ data class SenseObjectKey(
 
 data class WordBookEntry(
     @SerializedName("entry_id") val entryId: Long,
+    @SerializedName("learning_definition") val learningDefinition: String,
     @SerializedName("position") val position: Int,
     @SerializedName("note") val note: String?,
     @SerializedName("word") val word: Word,

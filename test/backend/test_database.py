@@ -6,7 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from app.database import SessionLocal
-from app.models import Sense, SenseObjectKey, Word
+from app.models import Sense, SenseObjectKey, Word, WordBook, WordBookEntry
 
 
 def test_database_round_trip_and_foreign_key_cascade() -> None:
@@ -63,5 +63,26 @@ def test_word_natural_key_is_unique() -> None:
                 await session.rollback()
                 return
             raise AssertionError("duplicate Word natural key was accepted")
+
+    asyncio.run(scenario())
+
+
+def test_word_book_entry_requires_learning_definition() -> None:
+    async def scenario() -> None:
+        async with SessionLocal() as session:
+            word = Word(
+                text="apple",
+                normalized_text="apple",
+                language_code="en",
+            )
+            word_book = WordBook(name="缺少学习释义的测试书")
+            word_book.entries.append(WordBookEntry(word=word, position=1))
+            session.add(word_book)
+            try:
+                await session.commit()
+            except IntegrityError:
+                await session.rollback()
+                return
+            raise AssertionError("WordBookEntry without learning_definition was accepted")
 
     asyncio.run(scenario())

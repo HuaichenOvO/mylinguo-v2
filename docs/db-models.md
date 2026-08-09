@@ -10,7 +10,9 @@ WordBookEntry 1 ── N WordBookEntrySense N ── 1 Sense
 Word 1 ── N Sense 1 ── N SenseObjectKey
 ```
 
-## 表
+## 静态资产
+
+本节中的表保存由项目统一维护、供所有用户读取的词典与单词书内容
 
 ### `word_books`
 
@@ -45,9 +47,12 @@ Word 1 ── N Sense 1 ── N SenseObjectKey
 
 表示“一本书里的一个单词条目”。
 
+它连接一个 `WordBook` 和一个 `Word`，负责回答“这本书是否收录这个单词”。同一个 Word 可以通过不同的 Entry 出现在多本 WordBook 中；每本书可为它设置不同的学习释义、顺序和书籍备注。`learning_definition` 是出题和书内展示直接使用的合并释义；其 Sense 来源范围由 `WordBookEntrySense` 维护。
+
 - `id`：整数主键，也是未来进度表的稳定关联目标。
 - `word_book_id`：所属 WordBook，级联删除。
 - `word_id`：对应 Word，级联删除。
+- `learning_definition`：该书为这个单词采用的合并学习释义，非空；出题时直接读取，不在请求路径上临时聚合 Sense 文本。
 - `position`：书内单词顺序。
 - `note`：可选的书籍编辑层面备注，不表示用户私有笔记。
 - `created_at`、`updated_at`：创建及更新时间。
@@ -57,6 +62,8 @@ Word 1 ── N Sense 1 ── N SenseObjectKey
 ### `word_book_entry_senses`
 
 表示某个书内单词条目明确收录的 Sense。
+
+它负责回答“书内合并学习释义来源于该单词的哪些标准释义”。一个 Entry 可以关联所属 Word 的一个、多个或全部 Sense；新增到 Word 的 Sense 不会自动加入已有 Entry，也不会自动改写 `WordBookEntry.learning_definition`。数据库关系上它连接 Entry 和 Sense，业务上还必须确保所选 Sense 属于该 Entry 指向的同一个 Word。
 
 - `entry_id`：关联 `WordBookEntry`，级联删除。
 - `sense_id`：关联 `Sense`，级联删除。

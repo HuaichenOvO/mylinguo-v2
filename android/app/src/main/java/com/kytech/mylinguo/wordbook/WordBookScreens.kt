@@ -247,7 +247,7 @@ private fun WordEntryCard(
                 )
             }
             Text(
-                text = entry.senses.firstOrNull()?.definition ?: "本书未配置词义",
+                text = entry.learningDefinition,
                 style = MaterialTheme.typography.bodyMedium,
             )
             entry.note?.takeIf(String::isNotBlank)?.let { note ->

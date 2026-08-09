@@ -57,6 +57,7 @@ class SenseResponse(OrmResponse):
 
 class WordBookEntryResponse(BaseModel):
     entry_id: int
+    learning_definition: str
     position: int
     note: Optional[str] = None
     word: WordSummary

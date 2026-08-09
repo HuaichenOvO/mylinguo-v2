@@ -27,7 +27,9 @@ class WordBookRepository(
     }
 
     private fun validateEntry(entry: WordBookEntry) {
-        require(entry.entryId > 0) { "书内单词响应缺少合法的 entry_id" }
+        require(entry.entryId > 0 && entry.learningDefinition.isNotBlank()) {
+            "书内单词响应缺少合法的 entry_id 或 learning_definition"
+        }
         validateWord(entry.word)
         entry.senses.forEach(::validateSense)
     }

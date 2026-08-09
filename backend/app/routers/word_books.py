@@ -37,7 +37,10 @@ async def list_word_books(
     "/{word_book_id}/words",
     response_model=WordBookContentsResponse,
     summary="获取一本单词书里的全部单词",
-    description="按书内顺序返回 WordBookEntry、Word 以及该书明确选择的 Sense。",
+    description=(
+        "按书内顺序返回 WordBookEntry、书内合并学习释义、Word，"
+        "以及该释义对应的 Sense 来源。"
+    ),
     responses={404: {"description": "WordBook 不存在"}},
 )
 async def get_word_book_words(
@@ -73,6 +76,7 @@ async def get_word_book_words(
         entry_responses.append(
             WordBookEntryResponse(
                 entry_id=entry.id,
+                learning_definition=entry.learning_definition,
                 position=entry.position,
                 note=entry.note,
                 word=to_word_summary(entry.word),

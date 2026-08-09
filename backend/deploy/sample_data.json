@@ -130,18 +130,21 @@
       "entries": [
         {
           "word_ref": "bank",
+          "learning_definition": "银行；金融机构",
           "sense_refs": ["bank-financial"],
           "position": 1,
           "note": "本书只收录 bank 的金融释义。"
         },
         {
           "word_ref": "apple",
+          "learning_definition": "苹果；苹果树的果实",
           "sense_refs": ["apple-fruit"],
           "position": 2,
           "note": null
         },
         {
           "word_ref": "record",
+          "learning_definition": "记录；唱片；录制",
           "sense_refs": ["record-noun", "record-verb"],
           "position": 3,
           "note": "名词和动词 Sense 使用不同音标。"
@@ -154,12 +157,14 @@
       "entries": [
         {
           "word_ref": "bank",
+          "learning_definition": "银行；金融机构",
           "sense_refs": ["bank-financial"],
           "position": 1,
           "note": null
         },
         {
           "word_ref": "ticket",
+          "learning_definition": "票；券",
           "sense_refs": ["ticket-pass"],
           "position": 2,
           "note": null
