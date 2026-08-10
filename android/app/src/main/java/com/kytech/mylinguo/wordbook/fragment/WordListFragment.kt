@@ -6,11 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kytech.mylinguo.wordbook.WordBookGraph
+import com.kytech.mylinguo.wordbook.WordBookNavigator
 import com.kytech.mylinguo.wordbook.WordListScreen
 import com.kytech.mylinguo.wordbook.viewmodel.SimpleViewModelFactory
 import com.kytech.mylinguo.wordbook.viewmodel.WordListViewModel
+import com.kytech.mylinguo.wordbook.wordBookNavigator
 
 class WordListFragment : BaseComposeFragment() {
+    private val navigator: WordBookNavigator
+        get() = wordBookNavigator()
+
     private val wordBookId: Long
         get() = requireArguments().getLong(ARG_WORD_BOOK_ID)
 
@@ -32,7 +37,7 @@ class WordListFragment : BaseComposeFragment() {
         WordListScreen(
             requestedBookName = wordBookName,
             state = state,
-            onWordClick = hostActivity()::openWordDetail,
+            onWordClick = navigator::openWordDetail,
             onBack = ::navigateBack,
             onRetry = viewModel::retry,
         )

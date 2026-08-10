@@ -13,7 +13,7 @@ import com.kytech.mylinguo.wordbook.fragment.WordBookListFragment
 import com.kytech.mylinguo.wordbook.fragment.WordDetailFragment
 import com.kytech.mylinguo.wordbook.fragment.WordListFragment
 
-class WordBookActivity : FragmentActivity() {
+class WordBookActivity : FragmentActivity(), WordBookNavigator {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -36,7 +36,7 @@ class WordBookActivity : FragmentActivity() {
         }
     }
 
-    fun openWordList(book: WordBook) {
+    override fun openWordList(book: WordBook) {
         supportFragmentManager.commit {
             setReorderingAllowed(true)
             replace(
@@ -47,7 +47,7 @@ class WordBookActivity : FragmentActivity() {
         }
     }
 
-    fun openWordDetail(word: Word) {
+    override fun openWordDetail(word: Word) {
         supportFragmentManager.commit {
             setReorderingAllowed(true)
             replace(

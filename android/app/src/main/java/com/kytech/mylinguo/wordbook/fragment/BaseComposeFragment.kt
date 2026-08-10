@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import com.kytech.mylinguo.ui.theme.Mylinguov2Theme
-import com.kytech.mylinguo.wordbook.WordBookActivity
 
 abstract class BaseComposeFragment : Fragment() {
     @Composable
@@ -31,7 +30,4 @@ abstract class BaseComposeFragment : Fragment() {
     protected fun navigateBack() {
         requireActivity().onBackPressedDispatcher.onBackPressed()
     }
-
-    protected fun hostActivity(): WordBookActivity =
-        requireActivity() as WordBookActivity
 }
