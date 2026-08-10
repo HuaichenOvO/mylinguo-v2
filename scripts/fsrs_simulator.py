@@ -3,10 +3,6 @@
 
 import math
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Callable, TypeVar
-
-
-Number = TypeVar("Number", int, float)
 
 
 def format_number(value: float) -> str:
@@ -19,21 +15,74 @@ def round_one_decimal(value: float) -> float:
     )
 
 
-def prompt_number(
-    prompt: str,
-    parser: Callable[[str], Number],
-    validator: Callable[[Number], bool],
-    error_message: str,
-) -> Number:
+def split_input_fields(raw_value: str) -> list[str]:
+    """按空格、英文逗号或中文逗号拆分一组输入。"""
+
+    return raw_value.replace(",", " ").replace("，", " ").split()
+
+
+def prompt_old_state() -> tuple[float, float, int, int]:
+    """一次读取并校验旧状态 D、S、n、l。"""
+
     while True:
         try:
-            value = parser(input(prompt).strip())
+            fields = split_input_fields(
+                input("旧状态 D S n l（空格分隔）：").strip()
+            )
+            if len(fields) != 4:
+                raise ValueError
+            difficulty = float(fields[0])
+            stability = float(fields[1])
+            review_count = int(fields[2])
+            lapse_count = int(fields[3])
         except ValueError:
-            print(f"输入无效：{error_message}")
+            print("输入无效：请依次输入数字 D S n l，例如 5 30 10 2")
             continue
-        if validator(value):
-            return value
-        print(f"输入无效：{error_message}")
+
+        valid = (
+            math.isfinite(difficulty)
+            and 0 <= difficulty <= 10
+            and math.isfinite(stability)
+            and 1 <= stability <= 181
+            and review_count >= 0
+            and 0 <= lapse_count <= review_count
+        )
+        if valid:
+            return difficulty, stability, review_count, lapse_count
+
+        print(
+            "输入无效：D 需为 0～10，S 需为 1～181，"
+            "n 需为非负整数，l 需满足 0 ≤ l ≤ n"
+        )
+
+
+def prompt_observation() -> tuple[int, float, int]:
+    """一次读取并校验错误次数、答题时间和提示次数。"""
+
+    while True:
+        try:
+            fields = split_input_fields(
+                input("本次观测 e t h（错误次数 答题时间秒 hint次数）：").strip()
+            )
+            if len(fields) != 3:
+                raise ValueError
+            error_count = int(fields[0])
+            avg_answer_seconds = float(fields[1])
+            hint_count = int(fields[2])
+        except ValueError:
+            print("输入无效：请依次输入 e t h，例如 1 5.5 0")
+            continue
+
+        valid = (
+            error_count >= 0
+            and math.isfinite(avg_answer_seconds)
+            and avg_answer_seconds >= 0
+            and hint_count >= 0
+        )
+        if valid:
+            return error_count, avg_answer_seconds, hint_count
+
+        print("输入无效：e 和 h 需为非负整数，t 需为有限的非负数字")
 
 
 def main() -> int:
@@ -41,48 +90,8 @@ def main() -> int:
     print("请输入给定旧状态和本次观测。")
 
     try:
-        difficulty = prompt_number(
-            "旧 D（0～10）：",
-            float,
-            lambda value: 0 <= value <= 10,
-            "D 必须是 0～10 的数字",
-        )
-        stability = prompt_number(
-            "旧 S（1～181 天）：",
-            float,
-            lambda value: 1 <= value <= 181,
-            "S 必须是 1～181 的数字",
-        )
-        review_count = prompt_number(
-            "旧 n（review_count）：",
-            int,
-            lambda value: value >= 0,
-            "n 必须是非负整数",
-        )
-        lapse_count = prompt_number(
-            "旧 l（lapse_count）：",
-            int,
-            lambda value: 0 <= value <= review_count,
-            "l 必须是整数并满足 0 ≤ l ≤ n",
-        )
-        error_count = prompt_number(
-            "本次错误次数 e：",
-            int,
-            lambda value: value >= 0,
-            "e 必须是非负整数",
-        )
-        avg_answer_seconds = prompt_number(
-            "本次平均答题时间 t（秒）：",
-            float,
-            lambda value: value >= 0 and math.isfinite(value),
-            "t 必须是有限的非负数字",
-        )
-        hint_count = prompt_number(
-            "本次提示次数 h：",
-            int,
-            lambda value: value >= 0,
-            "h 必须是非负整数",
-        )
+        difficulty, stability, review_count, lapse_count = prompt_old_state()
+        error_count, avg_answer_seconds, hint_count = prompt_observation()
     except (EOFError, KeyboardInterrupt):
         print("\n输入已取消。")
         return 2
