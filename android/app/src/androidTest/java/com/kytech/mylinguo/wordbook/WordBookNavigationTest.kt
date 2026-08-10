@@ -15,12 +15,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.kytech.mylinguo.MainActivity
-import com.kytech.mylinguo.wordbook.fragment.WordBookListFragment
-import com.kytech.mylinguo.wordbook.fragment.WordDetailFragment
-import com.kytech.mylinguo.wordbook.fragment.WordListFragment
-import com.kytech.mylinguo.wordbook.viewmodel.WordBookListViewModel
-import com.kytech.mylinguo.wordbook.viewmodel.WordListViewModel
+import com.kytech.mylinguo.home.MainActivity
+import com.kytech.mylinguo.wordbook.data.Word
+import com.kytech.mylinguo.wordbook.data.WordBook
+import com.kytech.mylinguo.wordbook.ui.booklist.WordBookListFragment
+import com.kytech.mylinguo.wordbook.ui.booklist.WordBookListViewModel
+import com.kytech.mylinguo.wordbook.ui.detail.WordDetailFragment
+import com.kytech.mylinguo.wordbook.ui.wordlist.WordListFragment
+import com.kytech.mylinguo.wordbook.ui.wordlist.WordListViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
@@ -28,8 +30,6 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.kytech.mylinguo.wordbook.data.Word
-import com.kytech.mylinguo.wordbook.data.WordBook
 
 @RunWith(AndroidJUnit4::class)
 class WordBookNavigationTest {

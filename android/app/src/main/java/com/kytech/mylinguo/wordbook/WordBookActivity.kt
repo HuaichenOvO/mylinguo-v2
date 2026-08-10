@@ -9,11 +9,11 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commit
 import com.kytech.mylinguo.R
-import com.kytech.mylinguo.wordbook.fragment.WordBookListFragment
-import com.kytech.mylinguo.wordbook.fragment.WordDetailFragment
-import com.kytech.mylinguo.wordbook.fragment.WordListFragment
 import com.kytech.mylinguo.wordbook.data.Word
 import com.kytech.mylinguo.wordbook.data.WordBook
+import com.kytech.mylinguo.wordbook.ui.booklist.WordBookListFragment
+import com.kytech.mylinguo.wordbook.ui.detail.WordDetailFragment
+import com.kytech.mylinguo.wordbook.ui.wordlist.WordListFragment
 
 class WordBookActivity : FragmentActivity(), WordBookNavigator {
     override fun onCreate(savedInstanceState: Bundle?) {
