@@ -176,10 +176,15 @@ buildConfigField("String", "BASE_URL",
 | `androidTest/…/AppShellTest.kt` | 模拟器 | B5.9（Expanded）、B5.10 |
 | `androidTest/…/WordBookInsetsTest.kt` | 模拟器 | B6.9 |
 
-B5.3/B5.4 由两半合成：导航契约（Fragment 类型、Bundle 参数、回退栈命名）
-由 `openWordList` / `openWordDetail` 直接驱动断言；「点击触发回调」由
-`WordBookScreensTest` 的 `onBookClick` / `onWordClick` 断言。未被断言的只剩
-Fragment 里那一行 `onBookClick = hostActivity()::openWordList` 的接线。
+| `androidTest/…/WordBookEndToEndNavigationTest.kt` | 模拟器 | B5.3、B5.4 完整链路 |
+
+B5.3/B5.4 现为完整覆盖：借 `MylinguoApplication.container` 注入缝塞入假数据，
+从真实点击出发验证「点击 → 回调 → 事务 → 参数 → 回退栈」整条链路，不依赖后端可达。
+
+> 假容器必须在 Activity 启动前装好。`createAndroidComposeRule` 会在 `@Before` 之前
+> 启动 Activity，在 `@Before` 里替换容器会让**最先执行的那个用例**用到真实容器
+> （实测表现为「只有第一个用例失败」）。故用 `RuleChain.outerRule(...)` 排序，
+> 并在 `finally` 中还原容器，避免污染后续测试类。
 
 ### 已知不可自动化项（3 条）
 
@@ -224,22 +229,22 @@ pass@k 只对随机过程有意义；B1-B6 是确定性测试，不适用。
 ## 状态
 
 ```
-Phase:            1 完成（基线全绿）
+Phase:            5 完成（重构已落地，基线保持全绿）
 分支:             test/android-eval-baseline
 
-门禁层:            PASS  41 tests / 0 failures / 0 告警 / 约 2s
-instrumented 层:   PASS  36 tests / 平板 AVD 44s（vivo 因 OriginOS 拦截不参与）
-合计:              77 tests
+门禁层:            PASS  41 tests / 0 failures / 约 2s
+instrumented 层:   PASS  40 tests / 平板 AVD 47s（vivo 因 OriginOS 拦截不参与）
+合计:              81 tests
 
 行为边界:          45 条（B1:8 B2:8 B3:5 B4:5 B5:10 B6:9）
-已自动化:          42 条（93%）
+已自动化:          42 条（93%），其中 B5.3/B5.4 由半覆盖升为完整链路覆盖
   B1  7/8   缺 B1.8（需 adb 编排）
   B2  8/8
   B3  5/5
   B4  5/5
   B5  9/10  缺 B5.6（无强断言）；B5.9 仅覆盖 Expanded 分支
   B6  8/9   缺 B6.8（无强断言）
-结构不变量:        7 条，S1/S2/S4/S5/S6/S7 当前 FAIL（重构待修）
+结构不变量:        7 条，S1-S7 全部 PASS（scripts/eval_android_structure.sh）
 
 变异验证:          共注入 7 处生产代码变异
   门禁层  4 处 → 5 条精准翻红
@@ -249,8 +254,11 @@ instrumented 层:   PASS  36 tests / 平板 AVD 44s（vivo 因 OriginOS 拦截�
           第 3 处（去 safeDrawingPadding）未翻红 —— 经二次测量确认该行本身无效果，
           属冗余代码而非行为回归，测试保持绿是正确语义，另立 S7 处置
 
-生产代码改动:      仅 1 处 —— toReadableMessage 由 private 改 internal
+重构结果:          主源码 21 个文件 → 30 个，单文件最大 292 行 → 98 行
+                   目录改为 core / di / home / wordbook（内分 data 与 ui）
 
-Status:  ✅ Phase 1 全绿，可进入 Phase 2 打标签、Phase 3 开始重构
-Next:    git tag eval-baseline-android → 按 S1-S7 执行重构，每步跑门禁层
+Status:  ✅ 重构完成，S1-S7 全绿，B1-B6 无回归
+Next:    Phase 6 真机手工冒烟：
+         ./gradlew installDebug -Pmylinguo.baseUrl=http://192.168.0.101:8000/
+         在 vivo 上走完 列表 → 书内 → 详情 三页
 ```
