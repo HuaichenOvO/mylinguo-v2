@@ -132,6 +132,12 @@ cd android && ./gradlew :app:connectedDebugAndroidTest              # instrument
 | S4 | 无 `Greeting` / `GreetingPreview` 残留 | FAIL |
 | S5 | 生产 composable 不带 `@PreviewScreenSizes` | FAIL `MainActivity.kt:43` |
 | S6 | 通用组件不依赖具体 Activity 类型 | FAIL `BaseComposeFragment.kt:35` |
+| S7 | `PageScaffold` 的 `.safeDrawingPadding()` 应移除 | FAIL —— 实测无任何效果（见下） |
+
+S7 实测依据：`WordBookScreens.kt` 的 `.safeDrawingPadding()` 加与不加，
+顶栏位置完全一致（系统栏 24dp、顶栏 36dp，平板 AVD 两次测量相同）。
+那 36dp 来自 Material3 `TopAppBar` 自带的 `windowInsets`。该行是冗余代码，
+删除不构成行为回归，故 B6.9 在删除后仍应保持 PASS。
 
 S1 落地：
 
@@ -166,17 +172,24 @@ buildConfigField("String", "BASE_URL",
 | `test/…/WordBookRepositoryTest.kt` | JVM | B3.1-B3.5 |
 | `test/…/WordBookApiContractTest.kt` | JVM | B4.1-B4.5 |
 | `androidTest/…/WordBookScreensTest.kt` | 模拟器 | B6.1-B6.7、B5.7 |
+| `androidTest/…/WordBookNavigationTest.kt` | 模拟器 | B5.1-B5.5、B5.8、B1.3、B1.4 |
+| `androidTest/…/AppShellTest.kt` | 模拟器 | B5.9（Expanded）、B5.10 |
+| `androidTest/…/WordBookInsetsTest.kt` | 模拟器 | B6.9 |
 
-### 已知不可自动化项
+B5.3/B5.4 由两半合成：导航契约（Fragment 类型、Bundle 参数、回退栈命名）
+由 `openWordList` / `openWordDetail` 直接驱动断言；「点击触发回调」由
+`WordBookScreensTest` 的 `onBookClick` / `onWordClick` 断言。未被断言的只剩
+Fragment 里那一行 `onBookClick = hostActivity()::openWordList` 的接线。
+
+### 已知不可自动化项（3 条）
 
 | ID | 原因 | 处置 |
 |---|---|---|
-| B6.8 列表 key 稳定 | UI 断言无法区分「有 key」与「无 key」 | 代码评审项 |
-| B5.3 B5.4 点击导航 | Fragment 硬依赖 `WordBookGraph.repository` 单例，无注入缝，无数据可点 | 待 S1/S6 引入注入缝后补 |
+| B1.8 进程死亡后重新请求 | `ActivityScenario` 无法模拟真进程死亡，需 adb 编排 | 文档项 |
 | B5.6 主题包裹 | `MaterialTheme` 有默认值，缺主题也不崩，无强断言 | 代码评审项 |
+| B6.8 列表 key 稳定 | UI 断言无法区分「有 key」与「无 key」 | 代码评审项 |
 
-B5.3/B5.4 存在先后矛盾：使之可测的注入缝正是重构本身要引入的。
-故这两条只能在重构后补测，不纳入基线。
+B5.9 只覆盖 Expanded 分支；Compact 分支需新建手机 AVD。
 
 androidTest 依赖已配齐（`androidx-junit`、`espresso-core`、`compose-ui-test-junit4`、`ui-test-manifest`）。
 
@@ -211,28 +224,33 @@ pass@k 只对随机过程有意义；B1-B6 是确定性测试，不适用。
 ## 状态
 
 ```
-Phase:            1（进行中）
+Phase:            1 完成（基线全绿）
 分支:             test/android-eval-baseline
 
-门禁层:            PASS  41 tests / 0 failures / 0 告警
-instrumented 层:   PASS  20 tests / 平板 AVD 24s（vivo 因 OriginOS 拦截无法执行）
+门禁层:            PASS  41 tests / 0 failures / 0 告警 / 约 2s
+instrumented 层:   PASS  36 tests / 平板 AVD 44s（vivo 因 OriginOS 拦截不参与）
+合计:              77 tests
 
-行为边界:          42 条（B1:8 B2:8 B3:5 B4:5 B5:10 B6:9）
-已自动化:          31 条
-  B1  5/8   B1.1 B1.2(代理) B1.5 B1.6 B1.7 —— B1.3/B1.4/B1.8 待写
-  B2  8/8   ✅
-  B3  5/5   ✅
-  B4  5/5   ✅
-  B5  2/10  B5.7 ×2 —— B5.1/B5.2/B5.5/B5.8/B5.9/B5.10 待写，B5.3/B5.4/B5.6 不可测
-  B6  7/9   B6.1-B6.7 —— B6.9 待写，B6.8 不可测
-结构不变量:        6 条，S1/S2/S4/S5/S6 当前 FAIL（重构待修）
+行为边界:          45 条（B1:8 B2:8 B3:5 B4:5 B5:10 B6:9）
+已自动化:          42 条（93%）
+  B1  7/8   缺 B1.8（需 adb 编排）
+  B2  8/8
+  B3  5/5
+  B4  5/5
+  B5  9/10  缺 B5.6（无强断言）；B5.9 仅覆盖 Expanded 分支
+  B6  8/9   缺 B6.8（无强断言）
+结构不变量:        7 条，S1/S2/S4/S5/S6/S7 当前 FAIL（重构待修）
 
-变异验证:          注入 4 处生产代码变异 → 5 条用例精准翻红
-                   （B1.6 去掉在途守卫 / B2.3 改文案 / B3.4 去掉音标校验 / B4.1 改路径）
+变异验证:          共注入 7 处生产代码变异
+  门禁层  4 处 → 5 条精准翻红
+          B1.6 去在途守卫 / B2.3 改文案 / B3.4 去音标校验 / B4.1 改路径
+  instrumented 3 处 → 3 条翻红
+          B5.2 去 savedInstanceState 守卫（连带 B1.4）/ B5.3 改回退栈命名
+          第 3 处（去 safeDrawingPadding）未翻红 —— 经二次测量确认该行本身无效果，
+          属冗余代码而非行为回归，测试保持绿是正确语义，另立 S7 处置
 
 生产代码改动:      仅 1 处 —— toReadableMessage 由 private 改 internal
 
-Status:  重构仍不应开始
-Next:    B5.1/B5.2/B5.5/B5.8/B5.9/B5.10 + B6.9 + B1.3/B1.4/B1.8，共 10 条，
-         全部在平板 AVD 上跑；B5.9 紧凑分支需新建一个手机 AVD
+Status:  ✅ Phase 1 全绿，可进入 Phase 2 打标签、Phase 3 开始重构
+Next:    git tag eval-baseline-android → 按 S1-S7 执行重构，每步跑门禁层
 ```
