@@ -53,7 +53,7 @@ abstract class SingleRequestViewModel<T>(
     }
 }
 
-private fun Exception.toReadableMessage(): String = when (this) {
+internal fun Exception.toReadableMessage(): String = when (this) {
     is UnknownHostException,
     is ConnectException,
     -> "无法连接服务器，请检查网络和服务地址"

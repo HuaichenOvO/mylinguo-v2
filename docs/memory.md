@@ -90,9 +90,18 @@ Sense”。DataStore 只保存上次打开的单词书等轻量用户偏好，�
 - 书内页面展示 `WordBookEntry.learning_definition`，并只把该 Entry 明确选择的 Sense 作为来源数据；单词详情页展示 Word 的全部 Sense。
 - Room 是客户端业务数据的单一可观察来源，网络失败时可继续展示已有缓存。
 - DataStore 不替代 Room，也不保存成组单词或释义。
-- Android 构建链采用 AGP 9.1.1、Gradle 9.3.1、Hilt 2.59.2 和 JDK 21；
-  Hilt 2.57.x 与 AGP 9 的 DSL 不兼容。客户端以 SDK 36.1 编译、targetSdk 36，
-  并输出 Java 17 兼容字节码。
+- Android 构建链实测值（2026-08-10 在基线 `ab73282` 上跑通 `assembleDebug` 后校正）：
+  AGP 9.1.1、Gradle 9.3.1、Compose BOM 2025.12.00、Retrofit 3.0.0、Gson 2.14.0；
+  compileSdk 37.1、minSdk 34、targetSdk 37，`sourceCompatibility` 与
+  `targetCompatibility` 均为 Java 11。
+- Gradle daemon 的 JVM 由 `android/gradle/gradle-daemon-jvm.properties` 固定为 Java 21
+  （`toolchainVersion=21`），并经 settings 中的 foojay-resolver 自动获取；launcher JVM
+  跟随 `JAVA_HOME` 且不要求 21，实测 JDK 11 与 JDK 21 都能完成构建。因此构建脚本和评测
+  套件都不需要显式导出 `JAVA_HOME`。
+- AGP 9 内置 Kotlin 支持，工程未引入 `org.jetbrains.kotlin.android`，只显式启用
+  `org.jetbrains.kotlin.plugin.compose` 2.2.10。
+- Hilt、Room、DataStore、OkHttp 和 Navigation 目前都还没有进入依赖，属于 MVP 目标而非
+  现状；选型时注意 Hilt 2.57.x 与 AGP 9 的 DSL 不兼容，需 2.59.2 及以上。
 
 ## Android 单词书 Fragment 原型的请求生命周期
 

@@ -1,0 +1,206 @@
+# EVAL: android-structure-refactor
+
+- 基线 SHA：`ab732829f50a43487336d49a4b0bd61f8002956d`（`ab73282`）
+- 目标：`android/` 分包重构前后行为不变
+- 关联：`docs/memory.md` 第 71-130 行
+
+## 判据规则
+
+- 只断言行为，不断言文件路径或包名（重构会移动几乎所有文件）。
+- 测试的 `import` 可随重构改，**断言内容不可改**；需改断言即为真实回归。
+- 禁止颜色断言；测试入口统一 `Mylinguov2Theme(dynamicColor = false)`（minSdk 34 下动态取色恒开，真机取色随壁纸）。
+
+## 环境
+
+```bash
+cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug   # 无需设置 JAVA_HOME
+cd android && ./gradlew :app:connectedDebugAndroidTest              # 真机层
+```
+
+- Gradle 9.3.1，daemon JVM 由 `gradle/gradle-daemon-jvm.properties` 锁定 Java 21。
+- 设备：vivo V2055A（API 34 = minSdk 地板，Compact）+ Pixel_Tablet AVD（API 37 = targetSdk 天花板，Expanded）。
+- vivo 首次安装前须开启开发者选项「USB 安装」，否则 Gradle 安装超时失败。
+- 评测全程用 fake / MockWebServer，不需要后端可达。仅手工冒烟需要：真机 `192.168.0.101`，模拟器 `10.0.2.2`。
+
+## B1 请求生命周期（8）
+
+| ID | 边界 |
+|---|---|
+| B1.1 | ViewModel 首次创建恰好发起 1 次 GET |
+| B1.2 | Compose 重组不触发新请求 |
+| B1.3 | Fragment View 销毁重建不触发新请求 |
+| B1.4 | 屏幕旋转不触发新请求，且保留已有结果 |
+| B1.5 | 仅点击「重试」再次发起请求 |
+| B1.6 | 请求在途时重复 `retry()` 被忽略 |
+| B1.7 | `CancellationException` 向上抛出，不落为 Error |
+| B1.8 | 进程死亡后重建**会**重新请求（现状，不得在重构中修改） |
+
+## B2 状态映射（8）
+
+四态穷尽：Loading / Content / Empty / Error，无第五态。
+
+| ID | 输入 | 期望文案（逐字） |
+|---|---|---|
+| B2.1 | 空单词书列表 | `还没有可用的单词书` → Empty |
+| B2.2 | `UnknownHostException` / `ConnectException` | `无法连接服务器，请检查网络和服务地址` |
+| B2.3 | `SocketTimeoutException` | `请求超时，请稍后重试` |
+| B2.4 | `JsonParseException` / `IllegalArgumentException` | `服务器返回的数据格式不符合预期` |
+| B2.5 | HTTP 404 | `请求的内容不存在或已被删除` |
+| B2.6 | HTTP 500-599 | `服务器暂时不可用，请稍后重试` |
+| B2.7 | 其他 HTTP | `请求失败（HTTP 403）` |
+| B2.8 | 其他异常 | `加载失败，请稍后重试` |
+
+`WordListViewModel` 与 `WordDetailViewModel` 传 `isEmpty = { false }`，永不进入 Empty 态；
+其空态由 Screen 内部判断（见 B6.4 / B6.5）。
+
+## B3 契约校验（5）
+
+违反时抛 `IllegalArgumentException`，经 B2.4 呈现。
+
+| ID | 非法输入 |
+|---|---|
+| B3.1 | WordBook `id <= 0` 或 `name` 空白 |
+| B3.2 | Entry `entryId <= 0` 或 `learningDefinition` 空白 |
+| B3.3 | Word `id <= 0` 或 `text` 空白 |
+| B3.4 | Sense `id <= 0` 或 `definition` / `phonetic` 空白 |
+| B3.5 | 合法响应原样返回，不改写任何字段 |
+
+## B4 网络契约（5）
+
+| ID | 边界 |
+|---|---|
+| B4.1 | `GET api/word-books` |
+| B4.2 | `GET api/word-books/{id}/words` |
+| B4.3 | `GET api/words/{id}/senses` |
+| B4.4 | 字段映射不变：`normalized_text` `language_code` `part_of_speech` `object_keys` `entry_id` `learning_definition` `word_book` `object_key` `object_type` `mime_type` |
+| B4.5 | 三接口均为 `suspend`，无轮询 / 分页 / 长连接 |
+
+## B5 导航与宿主（10）
+
+| ID | 边界 |
+|---|---|
+| B5.1 | `MainActivity` 是唯一 LAUNCHER；`WordBookActivity` `exported=false` |
+| B5.2 | 首次进入 `WordBookActivity` 装载单词书列表页，且仅当 `savedInstanceState == null` |
+| B5.3 | 点书 → 词表页，传入 `(bookId, bookName)`，回退栈名 `word-book:{id}` |
+| B5.4 | 点词 → 详情页，传入 `(wordId, wordText)`，回退栈名 `word:{id}` |
+| B5.5 | 返回逐级出栈；列表根页返回则退出 Activity |
+| B5.6 | 所有 Fragment 内容被 `Mylinguov2Theme` 包裹 |
+| B5.7 | 数据到达前标题显示传入名称（`requestedBookName` / `requestedWord`） |
+| B5.8 | 三个页面各持独立 ViewModel 实例，互不串数据 |
+| B5.9 | Compact 出底部导航栏，Expanded 出导航侧栏 |
+| B5.10 | 切 tab 只改选中态，内容区不变（现状，不得在重构中修改） |
+
+## B6 渲染契约（9）
+
+| ID | 边界 |
+|---|---|
+| B6.1 | Loading 显示居中 `CircularProgressIndicator` |
+| B6.2 | Error 显示文案 + 「重试」按钮；Empty **无**按钮 |
+| B6.3 | 书卡显示 `name`，描述空白时回退 `暂无描述` |
+| B6.4 | 书内条目为空 → `这本单词书暂时没有词语` |
+| B6.5 | 词义为空 → `这个单词暂时没有词义详情` |
+| B6.6 | 条目卡显示 `word.text` + `languageCode` + `learningDefinition`；`note` 非空白时前缀 `书内备注：` |
+| B6.7 | 词义卡：`partOfSpeech` 空时回退 `词义`；`phonetic` `definition` 必显；`example` 非空白才显 |
+| B6.8 | 列表 key 稳定：`WordBook::id` / `WordBookEntry::entryId` / `Sense::id` |
+| B6.9 | 边到边 + `safeDrawingPadding`，内容不被系统栏遮挡（仅真机可判） |
+
+## S 结构不变量（6，重构的正向目标）
+
+| ID | 判据 | 当前 |
+|---|---|---|
+| S1 | 无硬编码 IP / 端口字面量 | FAIL `WordBookApi.kt:27` |
+| S2 | `usesCleartextTraffic` 不出现在 release manifest | FAIL 主 manifest |
+| S3 | `INTERNET` 权限保留 | PASS |
+| S4 | 无 `Greeting` / `GreetingPreview` 残留 | FAIL |
+| S5 | 生产 composable 不带 `@PreviewScreenSizes` | FAIL `MainActivity.kt:43` |
+| S6 | 通用组件不依赖具体 Activity 类型 | FAIL `BaseComposeFragment.kt:35` |
+
+S1 落地：
+
+```kotlin
+buildConfigField("String", "BASE_URL",
+    "\"${providers.gradleProperty("mylinguo.baseUrl").getOrElse("http://10.0.2.2:8000/")}\"")
+```
+
+```bash
+./gradlew installDebug                                              # 模拟器
+./gradlew installDebug -Pmylinguo.baseUrl=http://192.168.0.101:8000/  # 真机
+```
+
+## 分层与基建
+
+| 层 | 何时跑 | 覆盖 | 依赖 |
+|---|---|---|---|
+| 门禁（纯 JVM，秒级） | 重构每一步 | B1×5 B2 B3 B4 = 23 条 | ✅ `kotlinx-coroutines-test 1.9.0`、`mockwebserver 4.12.0` |
+| 真机（vivo + 平板） | 重构完成后 | B1.3/B1.4/B1.8 + B5 + B6 = 19 条 | ❌ `fragment-testing` |
+| 代码评分器 | 每一步 | S1-S6 + 构建 | 无 |
+| 可选 Robolectric | — | 把 B6.1-B6.8 提进门禁层 | `robolectric`、`ui-test-junit4` 加到 `testImplementation`、`testOptions.unitTests.isIncludeAndroidResources` |
+
+门禁层测试文件：
+
+| 文件 | 覆盖 |
+|---|---|
+| `viewmodel/RequestErrorMessageTest.kt` | B2.2-B2.8 |
+| `viewmodel/SingleRequestViewModelTest.kt` | B1.1 B1.2 B1.5 B1.6 B1.7 B2.1 |
+| `WordBookRepositoryTest.kt` | B3.1-B3.5 |
+| `WordBookApiContractTest.kt` | B4.1-B4.5 |
+
+androidTest 依赖已配齐（`androidx-junit`、`espresso-core`、`compose-ui-test-junit4`、`ui-test-manifest`）。
+
+需改生产代码一处：`SingleRequestViewModel.kt:56` 的 `toReadableMessage` 提为 `internal`，否则 B2.2-B2.8 不可测。
+
+## 执行协议
+
+```
+Phase 0  补基建 + 写测试
+Phase 1  ★ 在基线上全绿（门禁层 + 真机层双设备）
+Phase 2  git tag eval-baseline-android
+Phase 3  重构，每步只跑门禁层
+Phase 4  重跑全套；仅允许改 import
+Phase 5  出报告：S1-S6 翻 PASS，B1-B6 保持 PASS
+Phase 6  真机手工冒烟，走完三页
+```
+
+Phase 1 不可跳过：未在旧代码上通过的测试，在新代码上通过也证明不了行为未变。
+
+## 门槛
+
+| 对象 | 指标 | 门槛 |
+|---|---|---|
+| B1-B6（确定性） | 通过率 | pass@1 = 100%，任一 FAIL 即阻断 |
+| S1-S6（确定性） | 通过率 | 重构后 100% |
+| Claude 执行重构（随机） | pass@k | pass@1 ≥ 60%，pass@3 = 100% |
+| 分包命名与职责划分 | 模型评分器 | ≥ 4/5 |
+| S1 / S2 传输安全与配置外置 | **人工审查** | 不自动化（`rules/security.md`） |
+
+pass@k 只对随机过程有意义；B1-B6 是确定性测试，不适用。
+
+## 状态
+
+```
+Phase:            1（批 1 门禁层已在基线上全绿）
+分支:             test/android-eval-baseline
+
+基线构建:          PASS  assembleDebug，0 告警
+基线单测:          PASS  41 tests / 0 failures（40 新增 + 1 模板）
+基线 instrumented: PASS  connectedDebugAndroidTest 双设备 19s
+
+行为边界:          42 条（B1:8 B2:8 B3:5 B4:5 B5:10 B6:9）
+已自动化:          23 条
+  B1  5/8   B1.1 B1.2(代理) B1.5 B1.6 B1.7 —— B1.3/B1.4/B1.8 需真机，批 2
+  B2  8/8   RequestErrorMessageTest + SingleRequestViewModelTest
+  B3  5/5   WordBookRepositoryTest
+  B4  5/5   WordBookApiContractTest（MockWebServer）
+  B5  0/10  批 2
+  B6  0/9   批 2
+结构不变量:        6 条，S1/S2/S4/S5/S6 当前 FAIL（重构待修）
+
+变异验证:          注入 4 处生产代码变异 → 5 条用例精准翻红
+                   （B1.6 去掉在途守卫 / B2.3 改文案 / B3.4 去掉音标校验 / B4.1 改路径）
+                   证明门禁层能抓到回归，非空转
+
+生产代码改动:      仅 1 处 —— toReadableMessage 由 private 改 internal
+
+Status:  批 1 完成。重构仍不应开始 —— B5/B6 共 19 条尚未自动化
+Next:    批 2：加 fragment-testing → 写 B5/B6（真机，需人工确认 vivo 安装弹窗）
+```

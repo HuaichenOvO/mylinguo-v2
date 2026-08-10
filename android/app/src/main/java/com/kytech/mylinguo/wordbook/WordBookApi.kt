@@ -25,6 +25,7 @@ interface WordBookApi {
 object WordBookGraph {
     // 真机调试时请替换成开发机在局域网中的地址；生产环境应使用 HTTPS。
     private const val BASE_URL = "http://192.168.0.101:8000/"
+//    private const val BASE_URL = "http://10.0.2.2:8000/"
 
     val gson: Gson by lazy {
         GsonBuilder().create()
