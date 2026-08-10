@@ -3,6 +3,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+/**
+ * 后端地址。默认指向模拟器可达的宿主机 loopback；
+ * 真机调试时传 -Pmylinguo.baseUrl=http://<开发机局域网地址>:8000/
+ * 或写入不纳入版本控制的 ~/.gradle/gradle.properties。
+ */
+val backendBaseUrl: String =
+    providers.gradleProperty("mylinguo.baseUrl").getOrElse("http://10.0.2.2:8000/")
+
 android {
     namespace = "com.kytech.mylinguo"
     compileSdk {
@@ -19,6 +27,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "BASE_URL", "\"$backendBaseUrl\"")
     }
 
     buildTypes {
@@ -36,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

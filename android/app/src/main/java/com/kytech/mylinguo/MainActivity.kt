@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.kytech.mylinguo.ui.theme.Mylinguov2Theme
@@ -40,7 +39,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@PreviewScreenSizes
 @Composable
 fun Mylinguov2App() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
@@ -71,7 +69,6 @@ fun Mylinguov2App() {
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Greeting(name = "Android")
                 Button(onClick = { context.startActivity(WordBookActivity.newIntent(context)) }) {
                     Text("打开单词书")
                 }
@@ -89,18 +86,10 @@ enum class AppDestinations(
     PROFILE("Profile", R.drawable.ic_account_box),
 }
 
+@PreviewScreenSizes
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
+private fun Mylinguov2AppPreview() {
     Mylinguov2Theme {
-        Greeting("Android")
+        Mylinguov2App()
     }
 }
