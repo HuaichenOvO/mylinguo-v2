@@ -13,14 +13,32 @@
 ## 环境
 
 ```bash
-cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug   # 无需设置 JAVA_HOME
-cd android && ./gradlew :app:connectedDebugAndroidTest              # 真机层
+cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug   # 门禁层，无需设置 JAVA_HOME
+cd android && ./gradlew :app:connectedDebugAndroidTest              # instrumented 层，仅对模拟器
 ```
 
 - Gradle 9.3.1，daemon JVM 由 `gradle/gradle-daemon-jvm.properties` 锁定 Java 21。
-- 设备：vivo V2055A（API 34 = minSdk 地板，Compact）+ Pixel_Tablet AVD（API 37 = targetSdk 天花板，Expanded）。
-- vivo 首次安装前须开启开发者选项「USB 安装」，否则 Gradle 安装超时失败。
 - 评测全程用 fake / MockWebServer，不需要后端可达。仅手工冒烟需要：真机 `192.168.0.101`，模拟器 `10.0.2.2`。
+
+### 设备归属
+
+| 设备 | API / 宽度 | 用途 |
+|---|---|---|
+| Pixel_Tablet AVD | 37 / Expanded | **instrumented 层唯一执行环境**，无人值守 |
+| vivo V2055A（OriginOS 14.1） | 34 / Compact | **仅人工冒烟**，不承载自动化 |
+
+**vivo 不能跑自动化 instrumented 测试**，两个独立的 OriginOS 阻塞点（2026-08-10 实测）：
+
+1. **每次安装都弹确认框**，包括覆盖安装。开发者选项「USB 安装」在该机型不可用，
+   故无法消除。`connectedDebugAndroidTest` 的 UTP 跑完还会卸载 APK，导致每轮都是全新安装。
+2. **「后台弹出界面」被静默拦截**。Compose 测试需由 instrumentation 启动 Activity，
+   OriginOS 拦掉该后台启动，`createComposeRule` 永久挂起：
+   `TestRunner: started: <第一个用例>` 之后再无输出，进程存活但焦点仍在桌面。
+
+第 2 条比第 1 条更致命：即使应用已装好、无需再弹框，测试仍然跑不起来。
+人工冒烟不受影响 —— 人手驱动时应用在前台，不触发后台启动限制。
+
+补一个 Compact 宽度的手机 AVD 即可无人值守覆盖 B5.9 的紧凑分支。
 
 ## B1 请求生命周期（8）
 
@@ -132,18 +150,33 @@ buildConfigField("String", "BASE_URL",
 | 层 | 何时跑 | 覆盖 | 依赖 |
 |---|---|---|---|
 | 门禁（纯 JVM，秒级） | 重构每一步 | B1×5 B2 B3 B4 = 23 条 | ✅ `kotlinx-coroutines-test 1.9.0`、`mockwebserver 4.12.0` |
-| 真机（vivo + 平板） | 重构完成后 | B1.3/B1.4/B1.8 + B5 + B6 = 19 条 | ❌ `fragment-testing` |
+| instrumented（模拟器，分钟级） | 重构每一步 | B5 B6 B1.3 B1.4 B1.8 = 19 条 | ✅ `fragment-testing`（androidTest 其余已齐） |
 | 代码评分器 | 每一步 | S1-S6 + 构建 | 无 |
-| 可选 Robolectric | — | 把 B6.1-B6.8 提进门禁层 | `robolectric`、`ui-test-junit4` 加到 `testImplementation`、`testOptions.unitTests.isIncludeAndroidResources` |
+| 人工冒烟（vivo） | 发布前 | API 34 地板 + OriginOS + Compact 实机观感 | 无 |
 
-门禁层测试文件：
+不需要引入 Robolectric —— 模拟器上的 instrumented 层已可无人值守，
+且比 Robolectric 保真度更高（真实系统栏、真实旋转、真实进程死亡）。
 
-| 文件 | 覆盖 |
-|---|---|
-| `viewmodel/RequestErrorMessageTest.kt` | B2.2-B2.8 |
-| `viewmodel/SingleRequestViewModelTest.kt` | B1.1 B1.2 B1.5 B1.6 B1.7 B2.1 |
-| `WordBookRepositoryTest.kt` | B3.1-B3.5 |
-| `WordBookApiContractTest.kt` | B4.1-B4.5 |
+测试文件：
+
+| 文件 | 层 | 覆盖 |
+|---|---|---|
+| `test/…/viewmodel/RequestErrorMessageTest.kt` | JVM | B2.2-B2.8 |
+| `test/…/viewmodel/SingleRequestViewModelTest.kt` | JVM | B1.1 B1.2 B1.5 B1.6 B1.7 B2.1 |
+| `test/…/WordBookRepositoryTest.kt` | JVM | B3.1-B3.5 |
+| `test/…/WordBookApiContractTest.kt` | JVM | B4.1-B4.5 |
+| `androidTest/…/WordBookScreensTest.kt` | 模拟器 | B6.1-B6.7、B5.7 |
+
+### 已知不可自动化项
+
+| ID | 原因 | 处置 |
+|---|---|---|
+| B6.8 列表 key 稳定 | UI 断言无法区分「有 key」与「无 key」 | 代码评审项 |
+| B5.3 B5.4 点击导航 | Fragment 硬依赖 `WordBookGraph.repository` 单例，无注入缝，无数据可点 | 待 S1/S6 引入注入缝后补 |
+| B5.6 主题包裹 | `MaterialTheme` 有默认值，缺主题也不崩，无强断言 | 代码评审项 |
+
+B5.3/B5.4 存在先后矛盾：使之可测的注入缝正是重构本身要引入的。
+故这两条只能在重构后补测，不纳入基线。
 
 androidTest 依赖已配齐（`androidx-junit`、`espresso-core`、`compose-ui-test-junit4`、`ui-test-manifest`）。
 
@@ -178,29 +211,28 @@ pass@k 只对随机过程有意义；B1-B6 是确定性测试，不适用。
 ## 状态
 
 ```
-Phase:            1（批 1 门禁层已在基线上全绿）
+Phase:            1（进行中）
 分支:             test/android-eval-baseline
 
-基线构建:          PASS  assembleDebug，0 告警
-基线单测:          PASS  41 tests / 0 failures（40 新增 + 1 模板）
-基线 instrumented: PASS  connectedDebugAndroidTest 双设备 19s
+门禁层:            PASS  41 tests / 0 failures / 0 告警
+instrumented 层:   PASS  20 tests / 平板 AVD 24s（vivo 因 OriginOS 拦截无法执行）
 
 行为边界:          42 条（B1:8 B2:8 B3:5 B4:5 B5:10 B6:9）
-已自动化:          23 条
-  B1  5/8   B1.1 B1.2(代理) B1.5 B1.6 B1.7 —— B1.3/B1.4/B1.8 需真机，批 2
-  B2  8/8   RequestErrorMessageTest + SingleRequestViewModelTest
-  B3  5/5   WordBookRepositoryTest
-  B4  5/5   WordBookApiContractTest（MockWebServer）
-  B5  0/10  批 2
-  B6  0/9   批 2
+已自动化:          31 条
+  B1  5/8   B1.1 B1.2(代理) B1.5 B1.6 B1.7 —— B1.3/B1.4/B1.8 待写
+  B2  8/8   ✅
+  B3  5/5   ✅
+  B4  5/5   ✅
+  B5  2/10  B5.7 ×2 —— B5.1/B5.2/B5.5/B5.8/B5.9/B5.10 待写，B5.3/B5.4/B5.6 不可测
+  B6  7/9   B6.1-B6.7 —— B6.9 待写，B6.8 不可测
 结构不变量:        6 条，S1/S2/S4/S5/S6 当前 FAIL（重构待修）
 
 变异验证:          注入 4 处生产代码变异 → 5 条用例精准翻红
                    （B1.6 去掉在途守卫 / B2.3 改文案 / B3.4 去掉音标校验 / B4.1 改路径）
-                   证明门禁层能抓到回归，非空转
 
 生产代码改动:      仅 1 处 —— toReadableMessage 由 private 改 internal
 
-Status:  批 1 完成。重构仍不应开始 —— B5/B6 共 19 条尚未自动化
-Next:    批 2：加 fragment-testing → 写 B5/B6（真机，需人工确认 vivo 安装弹窗）
+Status:  重构仍不应开始
+Next:    B5.1/B5.2/B5.5/B5.8/B5.9/B5.10 + B6.9 + B1.3/B1.4/B1.8，共 10 条，
+         全部在平板 AVD 上跑；B5.9 紧凑分支需新建一个手机 AVD
 ```
