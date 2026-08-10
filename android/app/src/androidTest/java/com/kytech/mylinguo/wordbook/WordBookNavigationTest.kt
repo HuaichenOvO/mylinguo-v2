@@ -28,6 +28,8 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.kytech.mylinguo.wordbook.data.Word
+import com.kytech.mylinguo.wordbook.data.WordBook
 
 @RunWith(AndroidJUnit4::class)
 class WordBookNavigationTest {

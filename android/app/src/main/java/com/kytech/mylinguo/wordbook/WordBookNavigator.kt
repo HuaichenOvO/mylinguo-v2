@@ -1,6 +1,8 @@
 package com.kytech.mylinguo.wordbook
 
 import androidx.fragment.app.Fragment
+import com.kytech.mylinguo.wordbook.data.Word
+import com.kytech.mylinguo.wordbook.data.WordBook
 
 /**
  * 单词书主链路的导航能力。

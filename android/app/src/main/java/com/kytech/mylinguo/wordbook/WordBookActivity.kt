@@ -12,6 +12,8 @@ import com.kytech.mylinguo.R
 import com.kytech.mylinguo.wordbook.fragment.WordBookListFragment
 import com.kytech.mylinguo.wordbook.fragment.WordDetailFragment
 import com.kytech.mylinguo.wordbook.fragment.WordListFragment
+import com.kytech.mylinguo.wordbook.data.Word
+import com.kytech.mylinguo.wordbook.data.WordBook
 
 class WordBookActivity : FragmentActivity(), WordBookNavigator {
     override fun onCreate(savedInstanceState: Bundle?) {

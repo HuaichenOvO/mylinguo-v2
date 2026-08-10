@@ -1,7 +1,7 @@
 package com.kytech.mylinguo.wordbook.viewmodel
 
-import com.kytech.mylinguo.wordbook.WordBookRepository
-import com.kytech.mylinguo.wordbook.WordSenses
+import com.kytech.mylinguo.wordbook.data.WordBookRepository
+import com.kytech.mylinguo.wordbook.data.WordSenses
 
 class WordDetailViewModel(
     repository: WordBookRepository,

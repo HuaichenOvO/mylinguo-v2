@@ -20,6 +20,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.kytech.mylinguo.wordbook.data.Sense
+import com.kytech.mylinguo.wordbook.data.Word
+import com.kytech.mylinguo.wordbook.data.WordBook
+import com.kytech.mylinguo.wordbook.data.WordBookContents
+import com.kytech.mylinguo.wordbook.data.WordBookEntry
+import com.kytech.mylinguo.wordbook.data.WordSenses
 
 @RunWith(AndroidJUnit4::class)
 class WordBookScreensTest {

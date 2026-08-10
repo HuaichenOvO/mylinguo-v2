@@ -12,6 +12,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import com.kytech.mylinguo.wordbook.data.Sense
+import com.kytech.mylinguo.wordbook.data.Word
+import com.kytech.mylinguo.wordbook.data.WordBook
+import com.kytech.mylinguo.wordbook.data.WordBookApi
+import com.kytech.mylinguo.wordbook.data.WordBookContents
+import com.kytech.mylinguo.wordbook.data.WordBookEntry
+import com.kytech.mylinguo.wordbook.data.WordBookRepository
+import com.kytech.mylinguo.wordbook.data.WordSenses
 
 class WordBookRepositoryTest {
 

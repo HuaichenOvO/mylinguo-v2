@@ -1,4 +1,4 @@
-package com.kytech.mylinguo.wordbook
+package com.kytech.mylinguo.wordbook.data
 
 class WordBookRepository(
     private val api: WordBookApi,

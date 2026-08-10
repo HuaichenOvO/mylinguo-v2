@@ -1,7 +1,7 @@
 package com.kytech.mylinguo.wordbook.viewmodel
 
-import com.kytech.mylinguo.wordbook.WordBook
-import com.kytech.mylinguo.wordbook.WordBookRepository
+import com.kytech.mylinguo.wordbook.data.WordBook
+import com.kytech.mylinguo.wordbook.data.WordBookRepository
 
 class WordBookListViewModel(repository: WordBookRepository) :
     SingleRequestViewModel<List<WordBook>>(

@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kytech.mylinguo.wordbook.WordBookGraph
+import com.kytech.mylinguo.appContainer
 import com.kytech.mylinguo.wordbook.WordBookNavigator
 import com.kytech.mylinguo.wordbook.WordListScreen
 import com.kytech.mylinguo.wordbook.viewmodel.SimpleViewModelFactory
@@ -25,7 +25,7 @@ class WordListFragment : BaseComposeFragment() {
     private val viewModel: WordListViewModel by viewModels {
         SimpleViewModelFactory {
             WordListViewModel(
-                repository = WordBookGraph.repository,
+                repository = appContainer().wordBookRepository,
                 wordBookId = wordBookId,
             )
         }

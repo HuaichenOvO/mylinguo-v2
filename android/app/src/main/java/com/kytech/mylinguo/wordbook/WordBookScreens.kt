@@ -25,6 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kytech.mylinguo.wordbook.viewmodel.RequestState
+import com.kytech.mylinguo.wordbook.data.Sense
+import com.kytech.mylinguo.wordbook.data.Word
+import com.kytech.mylinguo.wordbook.data.WordBook
+import com.kytech.mylinguo.wordbook.data.WordBookContents
+import com.kytech.mylinguo.wordbook.data.WordBookEntry
+import com.kytech.mylinguo.wordbook.data.WordSenses
 
 @Composable
 internal fun WordBookListScreen(
