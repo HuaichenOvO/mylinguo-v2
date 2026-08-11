@@ -15,10 +15,10 @@ def test_deployment_sample_loader_is_idempotent_and_queryable(
 
     assert first["created"] == {
         "word_books": 2,
-        "words": 4,
-        "senses": 7,
-        "word_book_entries": 5,
-        "word_book_entry_senses": 6,
+        "words": 50,
+        "senses": 60,
+        "word_book_entries": 100,
+        "word_book_entry_senses": 116,
         "sense_object_keys": 4,
     }
     assert all(count == 0 for count in second["created"].values())
@@ -41,3 +41,19 @@ def test_deployment_sample_loader_is_idempotent_and_queryable(
         if entry["word"]["text"] == "record"
     )
     assert record_entry["learning_definition"] == "记录；唱片；录制"
+
+    basic_response = client.get(
+        f"/api/word-books/{first['word_book_ids']['基础英语']}/words"
+    )
+    shuffled_response = client.get(
+        f"/api/word-books/{first['word_book_ids']['基础英语（乱序）']}/words"
+    )
+    assert basic_response.status_code == 200
+    assert shuffled_response.status_code == 200
+    basic_words = [entry["word"]["text"] for entry in basic_response.json()["entries"]]
+    shuffled_words = [
+        entry["word"]["text"] for entry in shuffled_response.json()["entries"]
+    ]
+    assert len(basic_words) == len(shuffled_words) == 50
+    assert set(basic_words) == set(shuffled_words)
+    assert basic_words != shuffled_words

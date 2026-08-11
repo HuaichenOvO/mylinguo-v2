@@ -47,7 +47,6 @@ backend/.venv/bin/python -m pytest -vv
 - API 路径和关键响应字段，例如必填的 `Sense.phonetic`。
 - WordBook 列表、书内 Entry、书内选中 Sense 和排序规则。
 - Word 的全部 Sense、音标及对象存储键响应格式。
-- KeyValue 样板接口的创建、读取、更新和错误返回。
 - SQLAlchemy 数据库读写、Word 自然键唯一约束和 SQLite 外键级联。
 - 部署样板数据加载器的写入结果、幂等性及接口可查询性。
 - 典型的 `200`、`404` 和 `422` 状态码。
@@ -70,7 +69,6 @@ test/backend/
 ├── test_meta_api.py            # 服务入口、健康检查和 OpenAPI
 ├── test_word_books_api.py      # WordBook 相关查询及响应契约
 ├── test_words_api.py           # Word/Sense 查询及响应契约
-├── test_key_value_api.py       # KeyValue 样板接口
 ├── test_database.py            # ORM、数据库约束和级联规则
 ├── test_deploy_loader.py       # 部署数据加载器
 └── test_test_conventions.py    # 测试文件格式约定

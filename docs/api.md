@@ -31,8 +31,6 @@ curl -sS http://127.0.0.1:8000/health \
 | `GET` | `/api/word-books` | 获取全部单词书 |
 | `GET` | `/api/word-books/{word_book_id}/words` | 获取一本单词书的全部 Entry、书内学习释义、Word 和 Sense 来源 |
 | `GET` | `/api/words/{word_id}/senses` | 获取一个 Word 的全部 Sense |
-| `GET` | `/api/items/{key}` | 读取早期 KeyValue 样板数据 |
-| `PUT` | `/api/items/{key}` | 新增或更新早期 KeyValue 样板数据 |
 
 ## 单词书与单词接口
 
@@ -160,36 +158,6 @@ curl -sS http://127.0.0.1:8000/api/words/1/senses \
 ```
 
 此接口返回 Word 的全部 Sense，不受 WordBook 收录范围限制。Word 不存在时返回 `404`。
-
-## KeyValue 样板接口
-
-KeyValue 是早期脚手架，不是正式单词业务模型。
-
-### 使用项目 CLI
-
-```bash
-# 新增或更新
-backend/.venv/bin/python backend/manage.py set greeting "你好"
-
-# 读取
-backend/.venv/bin/python backend/manage.py get greeting
-```
-
-CLI 返回码：`0` 表示成功，`1` 表示服务器返回 HTTP 错误，`2` 表示无法连接服务。
-
-### 使用 curl
-
-```bash
-curl -sS -X PUT http://127.0.0.1:8000/api/items/greeting \
-  -H 'Content-Type: application/json' \
-  -d '{"value":"你好"}' \
-  | python3 -m json.tool --no-ensure-ascii
-
-curl -sS http://127.0.0.1:8000/api/items/greeting \
-  | python3 -m json.tool --no-ensure-ascii
-```
-
-不存在的 key 返回 `404`；`value` 为空或超过 10,000 字符时返回 `422`。
 
 ## Meta 接口
 

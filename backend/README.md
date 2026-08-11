@@ -36,25 +36,6 @@ backend/.venv/bin/python -m pip install \
 backend/.venv/bin/python -m pytest
 ```
 
-## CLI 调用样板接口
-
-服务器启动后，在另一个终端运行：
-
-```bash
-backend/.venv/bin/python backend/manage.py set greeting "你好，FastAPI"
-backend/.venv/bin/python backend/manage.py get greeting
-```
-
-`set` 实际调用 `PUT /api/items/{key}`，`get` 调用
-`GET /api/items/{key}`。也可以直接使用 curl：
-
-```bash
-curl -X PUT http://127.0.0.1:8000/api/items/greeting \
-  -H 'Content-Type: application/json' \
-  -d '{"value":"你好，FastAPI"}'
-curl http://127.0.0.1:8000/api/items/greeting
-```
-
 ## 数据库配置
 
 默认不需要额外配置。需要换数据库时，可在启动前设置异步 SQLAlchemy URL：

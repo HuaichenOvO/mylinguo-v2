@@ -40,6 +40,7 @@ async def load_sample_data() -> dict[str, Any]:
     word_refs: dict[str, Word] = {}
     sense_refs: dict[str, Sense] = {}
     word_book_refs: dict[str, WordBook] = {}
+    expanded_word_book_entries: list[dict[str, Any]] | None = None
 
     await init_db()
     async with SessionLocal() as session:
@@ -130,7 +131,45 @@ async def load_sample_data() -> dict[str, Any]:
                 word_book.description = book_data.get("description")
             word_book_refs[book_data["name"]] = word_book
 
-            for entry_data in book_data["entries"]:
+            entry_data_list = list(book_data["entries"])
+            if book_data.get("all_words"):
+                explicit_entries = {
+                    entry["word_ref"]: entry for entry in entry_data_list
+                }
+                for word_data in data["words"]:
+                    if word_data["ref"] not in explicit_entries:
+                        explicit_entries[word_data["ref"]] = {
+                            "word_ref": word_data["ref"],
+                            "learning_definition": "；".join(
+                                sense["definition"] for sense in word_data["senses"]
+                            ),
+                            "sense_refs": [
+                                sense["ref"] for sense in word_data["senses"]
+                            ],
+                            "position": len(explicit_entries) + 1,
+                            "note": None,
+                        }
+                entry_data_list = list(explicit_entries.values())
+
+            if book_data.get("order") == "shuffled" and expanded_word_book_entries:
+                entry_data_list = [dict(entry) for entry in expanded_word_book_entries]
+            elif book_data.get("all_words") and expanded_word_book_entries is None:
+                expanded_word_book_entries = [
+                    dict(entry) for entry in entry_data_list
+                ]
+
+            if book_data.get("order") == "shuffled":
+                # 固定置换保证每次部署顺序一致，同时不依赖随机数种子。
+                entry_data_list = [
+                    entry_data_list[index]
+                    for index in sorted(
+                        range(len(entry_data_list)),
+                        key=lambda index: (index * 37) % len(entry_data_list),
+                    )
+                ]
+
+            for position, entry_data in enumerate(entry_data_list, start=1):
+                entry_data = {**entry_data, "position": position}
                 word = word_refs[entry_data["word_ref"]]
                 entry = await session.scalar(
                     select(WordBookEntry).where(
