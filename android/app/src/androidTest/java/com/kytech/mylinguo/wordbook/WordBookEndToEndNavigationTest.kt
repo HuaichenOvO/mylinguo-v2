@@ -13,7 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kytech.mylinguo.MylinguoApplication
-import com.kytech.mylinguo.di.AppContainer
+import com.kytech.mylinguo.core.di.AppContainer
 import com.kytech.mylinguo.wordbook.data.Sense
 import com.kytech.mylinguo.wordbook.data.Word
 import com.kytech.mylinguo.wordbook.data.WordBook
@@ -22,8 +22,8 @@ import com.kytech.mylinguo.wordbook.data.WordBookContents
 import com.kytech.mylinguo.wordbook.data.WordBookEntry
 import com.kytech.mylinguo.wordbook.data.WordBookRepository
 import com.kytech.mylinguo.wordbook.data.WordSenses
-import com.kytech.mylinguo.wordbook.ui.detail.WordDetailFragment
-import com.kytech.mylinguo.wordbook.ui.wordlist.WordListFragment
+import com.kytech.mylinguo.wordbook.ui.pages.detail.WordDetailFragment
+import com.kytech.mylinguo.wordbook.ui.pages.wordlist.WordListFragment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

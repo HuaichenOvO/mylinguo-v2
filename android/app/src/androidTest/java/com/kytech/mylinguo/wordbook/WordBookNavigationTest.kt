@@ -18,11 +18,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kytech.mylinguo.home.MainActivity
 import com.kytech.mylinguo.wordbook.data.Word
 import com.kytech.mylinguo.wordbook.data.WordBook
-import com.kytech.mylinguo.wordbook.ui.booklist.WordBookListFragment
-import com.kytech.mylinguo.wordbook.ui.booklist.WordBookListViewModel
-import com.kytech.mylinguo.wordbook.ui.detail.WordDetailFragment
-import com.kytech.mylinguo.wordbook.ui.wordlist.WordListFragment
-import com.kytech.mylinguo.wordbook.ui.wordlist.WordListViewModel
+import com.kytech.mylinguo.wordbook.ui.pages.booklist.WordBookListFragment
+import com.kytech.mylinguo.wordbook.ui.pages.booklist.WordBookListViewModel
+import com.kytech.mylinguo.wordbook.ui.pages.detail.WordDetailFragment
+import com.kytech.mylinguo.wordbook.ui.pages.wordlist.WordListFragment
+import com.kytech.mylinguo.wordbook.ui.pages.wordlist.WordListViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame

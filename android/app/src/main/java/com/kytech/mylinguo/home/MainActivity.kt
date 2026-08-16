@@ -24,8 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
-import com.kytech.mylinguo.R
-import com.kytech.mylinguo.core.ui.theme.Mylinguov2Theme
+import com.kytech.mylinguo.core.theme.Mylinguov2Theme
 import com.kytech.mylinguo.wordbook.WordBookActivity
 
 class MainActivity : ComponentActivity() {

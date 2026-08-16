@@ -2,8 +2,8 @@ package com.kytech.mylinguo
 
 import android.app.Application
 import androidx.fragment.app.Fragment
-import com.kytech.mylinguo.di.AppContainer
-import com.kytech.mylinguo.di.DefaultAppContainer
+import com.kytech.mylinguo.core.di.AppContainer
+import com.kytech.mylinguo.core.di.DefaultAppContainer
 
 /**
  * 承载应用级依赖容器。
