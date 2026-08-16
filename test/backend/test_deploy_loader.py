@@ -56,4 +56,5 @@ def test_deployment_sample_loader_is_idempotent_and_queryable(
     ]
     assert len(basic_words) == len(shuffled_words) == 50
     assert set(basic_words) == set(shuffled_words)
+    assert basic_words == sorted(basic_words)
     assert basic_words != shuffled_words

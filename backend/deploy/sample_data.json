@@ -52,7 +52,7 @@
     {"ref":"hello","text":"hello","normalized_text":"hello","language_code":"en","senses":[{"ref":"hello-interjection","definition":"你好；喂","phonetic":"/həˈloʊ/","part_of_speech":"interjection","example":"Hello, how are you?","position":1,"objects":[]}]}
   ],
   "word_books": [
-    {"name":"基础英语","description":"50 个高频基础英语单词，包含常见的一词多义释义。","all_words":true,"entries":[
+    {"name":"基础英语","description":"50 个高频基础英语单词，按字母顺序排列，包含常见的一词多义释义。","all_words":true,"order":"alphabetical","entries":[
       {"word_ref":"bank","learning_definition":"银行；金融机构","sense_refs":["bank-financial"],"position":1,"note":"本书只收录 bank 的金融释义。"},
       {"word_ref":"apple","learning_definition":"苹果；苹果树的果实","sense_refs":["apple-fruit"],"position":2,"note":null},
       {"word_ref":"record","learning_definition":"记录；唱片；录制","sense_refs":["record-noun","record-verb"],"position":3,"note":"名词和动词 Sense 使用不同音标。"},

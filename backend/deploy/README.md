@@ -13,7 +13,7 @@ backend/.venv/bin/python backend/deploy/load_sample_data.py
 样板记录的描述、Entry 的 `learning_definition`、顺序等字段。它不会删除不在 JSON 中的数据。
 
 `sample_data.json` 中标记 `all_words: true` 的书会为样板中的全部 Word 自动补齐 Entry；
-标记 `order: "shuffled"` 的书会使用固定置换生成可复现的乱序，因而可以安全地重复加载。
+标记 `order: "alphabetical"` 的书会按规范化单词文本排序；标记 `order: "shuffled"` 的书会使用固定置换生成可复现的乱序，因而可以安全地重复加载。
 
 在有重要数据的数据库上运行前，应先备份并检查 `sample_data.json`。
 

@@ -158,6 +158,14 @@ async def load_sample_data() -> dict[str, Any]:
                     dict(entry) for entry in entry_data_list
                 ]
 
+            if book_data.get("order") == "alphabetical":
+                entry_data_list.sort(
+                    key=lambda entry: word_refs[entry["word_ref"]].normalized_text
+                )
+                expanded_word_book_entries = [
+                    dict(entry) for entry in entry_data_list
+                ]
+
             if book_data.get("order") == "shuffled":
                 # 固定置换保证每次部署顺序一致，同时不依赖随机数种子。
                 entry_data_list = [
