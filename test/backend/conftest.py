@@ -19,6 +19,7 @@ TEST_DATABASE_PATH = TEST_DATABASE_DIR / "test.db"
 
 sys.path.insert(0, str(BACKEND_DIR))
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{TEST_DATABASE_PATH}"
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-not-used-in-deployment")
 
 from app.database import Base, SessionLocal, close_db, engine  # noqa: E402
 from app.main import app  # noqa: E402

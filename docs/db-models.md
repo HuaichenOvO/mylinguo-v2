@@ -8,7 +8,27 @@
 WordBook 1 ── N WordBookEntry N ── 1 Word
 WordBookEntry 1 ── N WordBookEntrySense N ── 1 Sense
 Word 1 ── N Sense 1 ── N SenseObjectKey
+User（独立账号表，尚未与内容表建立外键）
 ```
+
+## 账号
+
+本节中的表保存按用户隔离的数据。单词书与词典内容对所有用户共享，只有账号与将来的学习进度按用户区分。
+
+### `users`
+
+- `id`：整数主键，也是未来进度表的用户侧关联目标。
+- `username`：登录标识，保留用户输入的大小写用于展示。
+- `username_normalized`：`username.casefold()` 的结果，用于大小写不敏感的查重与登录查询。
+- `password_hash`：Argon2id PHC 字符串，包含算法、参数和随机盐；数据库不保存明文或可逆密文。
+- `email`：可选邮箱，写入前统一转小写。
+- `phone`：可选电话号码，使用 E.164 格式（`+` 开头，8～15 位数字）。
+- `avatar_object_key`：可选头像对象存储键，与 `sense_object_keys.object_key` 同样只存键不存 URL；当前恒为 `NULL`，没有写入接口。
+- `is_active`：账号是否可用，默认 `true`。
+- `created_at`、`updated_at`：创建及更新时间。
+- `username_normalized`、`email`、`phone` 分别唯一。三者中只有 `username` 用于登录；`email` 和 `phone` 唯一是为了避免两个账号绑定同一个联系方式。
+- `email` 与 `phone` 可空，SQLite 与 PostgreSQL 的唯一约束都允许多行 `NULL`，因此可以存在任意多个未绑定联系方式的账号。
+- 不保存 `last_login_at`：登录时间等高频写入的运行时状态由 Redis 等外部存储记录，不进入本表。
 
 ## 静态资产
 

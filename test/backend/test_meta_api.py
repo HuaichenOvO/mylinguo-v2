@@ -21,9 +21,20 @@ def test_openapi_contains_expected_contract(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
 
     expected_paths = {
+        "/api/auth/login",
+        "/api/users",
+        "/api/users/me",
+        "/api/users/{user_id}",
         "/api/word-books",
         "/api/word-books/{word_book_id}/words",
         "/api/words/{word_id}/senses",
     }
     assert expected_paths.issubset(schema["paths"])
     assert "phonetic" in schema["components"]["schemas"]["SenseResponse"]["required"]
+
+    user_response = schema["components"]["schemas"]["UserResponse"]["properties"]
+    assert "password" not in user_response
+    assert "password_hash" not in user_response
+
+    token_response = schema["components"]["schemas"]["TokenResponse"]["properties"]
+    assert set(token_response) == {"access_token", "token_type", "expires_in"}
