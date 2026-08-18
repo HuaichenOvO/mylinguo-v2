@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.kytech.mylinguo.home.HomeFragment"
+        android:label="首页">
+        <action
+            android:id="@+id/action_homeFragment_to_wordBookListFragment"
+            app:destination="@id/wordBookListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/wordBookListFragment"
+        android:name="com.kytech.mylinguo.wordbook.ui.pages.booklist.WordBookListFragment"
+        android:label="单词书">
+        <action
+            android:id="@+id/action_wordBookListFragment_to_wordListFragment"
+            app:destination="@id/wordListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/wordListFragment"
+        android:name="com.kytech.mylinguo.wordbook.ui.pages.wordlist.WordListFragment"
+        android:label="单词列表">
+        <argument
+            android:name="wordBookId"
+            app:argType="long" />
+        <argument
+            android:name="wordBookName"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_wordListFragment_to_wordDetailFragment"
+            app:destination="@id/wordDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/wordDetailFragment"
+        android:name="com.kytech.mylinguo.wordbook.ui.pages.detail.WordDetailFragment"
+        android:label="单词详情">
+        <argument
+            android:name="wordId"
+            app:argType="long" />
+        <argument
+            android:name="wordText"
+            app:argType="string" />
+    </fragment>
+</navigation>

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.kytech.mylinguo.core.theme.Mylinguov2Theme
 
 abstract class BaseComposeFragment : Fragment() {
@@ -28,6 +29,6 @@ abstract class BaseComposeFragment : Fragment() {
     }
 
     protected fun navigateBack() {
-        requireActivity().onBackPressedDispatcher.onBackPressed()
+        findNavController().navigateUp()
     }
 }

@@ -70,7 +70,7 @@ Sense 1:N SenseObjectKey
 
 ## Android 客户端数据链路与当前原型
 
-- 日期：2026-08-06 确定链路与缓存边界；2026-08-10 在基线 `ab73282` 上校正构建链实测值
+- 日期：2026-08-06 确定链路与缓存边界；2026-08-10 在基线 `ab73282` 上校正构建链实测值；2026-08-19 收敛为单 Activity 导航
 - 状态：离线优先方向为 MVP 已采用；Fragment 单次网络请求为阶段性实现
 
 ### 纠结点与依据
@@ -79,19 +79,22 @@ Sense 1:N SenseObjectKey
 数据同时维护为互不一致的网络状态和本地状态，也不能把 WordBook 选中的 Sense 与 Word 的全部 Sense
 混为一谈。同时，单词书主链路需要先有可运行的 Fragment UI，并避免 Compose 重组、Fragment View
 重建或屏幕旋转导致相同 HTTP 请求被重复发送。完整 Room/Hilt 离线链路仍是 MVP 目标，但不纳入本次
-简单网络原型的实现范围。
+简单网络原型的实现范围。最初由独立 `WordBookActivity` 手写 Fragment 事务和返回栈；随着首页与
+单词书链路整合，需要在不合并 Screen 或 ViewModel 的前提下移除 Activity 中的业务导航样板代码。
 
 ### 结论
 
 - 目标形态是离线优先的单向数据流：Retrofit/OkHttp 获取数据后事务性写入 Room，界面只持续观察
   Room。主链路为“单词书列表 → 书内 Entry → Word 全部 Sense”。DataStore 只保存上次打开的单词书
   等轻量用户偏好，不保存业务实体。
-- 当前原型：Kotlin 目录使用合法包名 `wordbook/`，由独立 `WordBookActivity` 承载三个 ComposeView
-  Fragment（对应上述三个页面），MainActivity 负责提供入口。
+- 当前原型：应用只保留 `MainActivity`，由 `NavHostFragment` 和 XML Navigation Graph 承载首页及
+  三个 ComposeView Fragment。导航图声明目的地、参数与返回关系；Fragment 通过 `NavController`
+  和 Safe Args 导航，Activity 不再实现单词书业务导航或手写 Fragment 事务。
 - 每个页面的 ViewModel 在首次创建时执行一次 Retrofit `suspend` GET，只返回一份结果，不做轮询、
   长连接或分页流；只有用户点击“重试”才再次发起请求。
 - Retrofit 使用 Gson converter，并通过 Repository 隔离网络层。原型直接把单次网络结果映射为
-  loading/content/empty/error；后续接 Room 时只改 Repository 写入缓存，UI 与 Fragment 导航结构不变。
+  loading/content/empty/error；后续接 Room 时只改 Repository 写入缓存，Screen、ViewModel 与导航图
+  的职责边界不变。
 
 ### Takeaway
 
@@ -100,6 +103,8 @@ Sense 1:N SenseObjectKey
 - Room 是客户端业务数据的单一可观察来源，网络失败时可继续展示已有缓存；DataStore 不替代 Room，
   也不保存成组单词或释义。当前直接网络读取是阶段性实现，不推翻这一方向。
 - Fragment 的 View 可以销毁和重建，但同一 Fragment 实例的 ViewModel 会保留请求结果。
+- 首页、单词书列表、书内列表和详情均为同一导航图中的 Fragment 目的地；系统返回、顶栏返回、
+  配置变更后的目的地恢复均以 `NavController` 返回栈为准，不再维护第二套 Activity 导航接口。
 - 空列表、连接失败、超时、非 2xx、404、5xx、JSON/字段异常均必须落入明确兜底状态。
 - 构建链实测值（跑通 `assembleDebug` 后校正）：AGP 9.1.1、Gradle 9.3.1、Compose BOM 2025.12.00、
   Retrofit 3.0.0、Gson 2.14.0；compileSdk 37.1、minSdk 34、targetSdk 37，`sourceCompatibility`
@@ -110,8 +115,8 @@ Sense 1:N SenseObjectKey
   显式导出 `JAVA_HOME`。
 - AGP 9 内置 Kotlin 支持，工程未引入 `org.jetbrains.kotlin.android`，只显式启用
   `org.jetbrains.kotlin.plugin.compose` 2.2.10。
-- Hilt、Room、DataStore、OkHttp 和 Navigation 目前都还没有进入依赖，属于 MVP 目标而非现状；
-  选型时注意 Hilt 2.57.x 与 AGP 9 的 DSL 不兼容，需 2.59.2 及以上。
+- Navigation 2.9.8 已进入依赖并用于当前 Fragment 导航；Hilt、Room、DataStore 和 OkHttp 仍属于
+  MVP 目标而非现状。选型时注意 Hilt 2.57.x 与 AGP 9 的 DSL 不兼容，需 2.59.2 及以上。
 
 ## 初学组大小与循环队列
 
