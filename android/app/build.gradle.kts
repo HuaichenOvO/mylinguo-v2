@@ -22,7 +22,7 @@ android {
 
     defaultConfig {
         applicationId = "com.kytech.mylinguo"
-        minSdk = 34
+        minSdk = 24
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"

@@ -70,7 +70,7 @@ Sense 1:N SenseObjectKey
 
 ## Android 客户端数据链路与当前原型
 
-- 日期：2026-08-06 确定链路与缓存边界；2026-08-10 在基线 `ab73282` 上校正构建链实测值；2026-08-19 收敛为单 Activity 导航
+- 日期：2026-08-06 确定链路与缓存边界；2026-08-10 在基线 `ab73282` 上校正构建链实测值；2026-08-19 收敛为单 Activity 导航并将最低版本降至 API 24
 - 状态：离线优先方向为 MVP 已采用；Fragment 单次网络请求为阶段性实现
 
 ### 纠结点与依据
@@ -107,8 +107,10 @@ Sense 1:N SenseObjectKey
   配置变更后的目的地恢复均以 `NavController` 返回栈为准，不再维护第二套 Activity 导航接口。
 - 空列表、连接失败、超时、非 2xx、404、5xx、JSON/字段异常均必须落入明确兜底状态。
 - 构建链实测值（跑通 `assembleDebug` 后校正）：AGP 9.1.1、Gradle 9.3.1、Compose BOM 2025.12.00、
-  Retrofit 3.0.0、Gson 2.14.0；compileSdk 37.1、minSdk 34、targetSdk 37，`sourceCompatibility`
+  Retrofit 3.0.0、Gson 2.14.0；compileSdk 37.1、minSdk 24、targetSdk 37，`sourceCompatibility`
   与 `targetCompatibility` 均为 Java 11。
+- 最低支持 Android 7.0（API 24），以覆盖现有 Android 11（API 30）和 Android 13（API 33）设备；
+  targetSdk 继续跟随 37。API 24～25 使用普通矢量启动图标，API 26 起使用自适应图标。
 - Gradle daemon 的 JVM 由 `android/gradle/gradle-daemon-jvm.properties` 固定为 Java 21
   （`toolchainVersion=21`），并经 settings 中的 foojay-resolver 自动获取；launcher JVM 跟随
   `JAVA_HOME` 且不要求 21，实测 JDK 11 与 JDK 21 都能完成构建。因此构建脚本和评测套件都不需要

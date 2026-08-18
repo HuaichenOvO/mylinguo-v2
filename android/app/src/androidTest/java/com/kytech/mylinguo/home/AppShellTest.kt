@@ -1,8 +1,7 @@
 /**
  * 验证行为边界 B5.9 与 B5.10：首页外壳的自适应导航与 tab 切换行为。
  *
- * 本文件在展开宽度（平板）下执行，断言导航项呈侧向垂直堆叠；
- * 紧凑宽度分支需另建手机 AVD。
+ * 根据执行设备的实际窗口宽度，分别断言展开宽度下的侧向导航和紧凑宽度下的底部导航。
  */
 package com.kytech.mylinguo.home
 
@@ -26,21 +25,30 @@ class AppShellTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun B5_9_展开宽度下导航项垂直堆叠于左侧() {
+    fun B5_9_导航项布局匹配当前窗口宽度() {
         val root = rule.onRoot().getBoundsInRoot()
         val home = rule.onNodeWithText("Home").getBoundsInRoot()
         val profile = rule.onNodeWithText("Profile").getBoundsInRoot()
 
-        // 侧向导航：Profile 位于 Home 下方（垂直堆叠），而非并排
-        assertTrue(
-            "期望垂直堆叠，实际 home=$home profile=$profile",
-            profile.top > home.bottom,
-        )
-        // 且整体位于左半侧
-        assertTrue(
-            "期望位于左半侧，实际 home=$home root=$root",
-            home.right.value < root.width.value / 2f,
-        )
+        if (root.width.value >= 600f) {
+            assertTrue(
+                "展开宽度下期望垂直堆叠，实际 home=$home profile=$profile",
+                profile.top > home.bottom,
+            )
+            assertTrue(
+                "展开宽度下期望位于左半侧，实际 home=$home root=$root",
+                home.right.value < root.width.value / 2f,
+            )
+        } else {
+            assertTrue(
+                "紧凑宽度下期望水平排列，实际 home=$home profile=$profile",
+                profile.left > home.right,
+            )
+            assertTrue(
+                "紧凑宽度下期望位于屏幕底部，实际 home=$home root=$root",
+                home.top.value > root.bottom.value / 2f,
+            )
+        }
     }
 
     @Test
