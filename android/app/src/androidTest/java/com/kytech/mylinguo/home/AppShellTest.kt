@@ -1,5 +1,5 @@
 /**
- * 验证行为边界 B5.9 与 B5.10：首页外壳的自适应导航与 tab 切换行为。
+ * 验证行为边界 B5.9 与 B5.10：首页外壳的自适应导航与背单词入口。
  *
  * 根据执行设备的实际窗口宽度，分别断言展开宽度下的侧向导航和紧凑宽度下的底部导航。
  */
@@ -12,7 +12,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.width
+import androidx.navigation.fragment.NavHostFragment
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.kytech.mylinguo.R
+import com.kytech.mylinguo.wordbook.ui.pages.booklist.WordBookListFragment
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,20 +57,24 @@ class AppShellTest {
     @Test
     fun B5_9_三个导航项都存在() {
         rule.onNodeWithText("Home").assertIsDisplayed()
-        rule.onNodeWithText("Favorites").assertIsDisplayed()
+        rule.onNodeWithText("背单词").assertIsDisplayed()
         rule.onNodeWithText("Profile").assertIsDisplayed()
     }
 
     @Test
-    fun B5_10_切换tab不改变内容区() {
-        rule.onNodeWithText("打开单词书").assertIsDisplayed()
+    fun B5_10_首页显示固定文案() {
+        rule.onNodeWithText("这是一个首页").assertIsDisplayed()
+    }
 
-        rule.onNodeWithText("Favorites").performClick()
+    @Test
+    fun B5_10_点击背单词进入单词书列表() {
+        rule.onNodeWithText("背单词").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("打开单词书").assertIsDisplayed()
 
-        rule.onNodeWithText("Profile").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText("打开单词书").assertIsDisplayed()
+        val navHost = rule.activity.supportFragmentManager
+            .findFragmentById(R.id.main_nav_host) as NavHostFragment
+        assertTrue(
+            navHost.childFragmentManager.primaryNavigationFragment is WordBookListFragment,
+        )
     }
 }

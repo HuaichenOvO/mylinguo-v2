@@ -101,7 +101,7 @@ class WordBookEndToEndNavigationTest {
         requireNotNull(navHost().childFragmentManager.primaryNavigationFragment)
 
     private fun openWordBooks() {
-        rule.onNodeWithText("打开单词书").performClick()
+        rule.onNodeWithText("背单词").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("四级核心").assertExists()
     }
@@ -153,6 +153,6 @@ class WordBookEndToEndNavigationTest {
 
         rule.onNodeWithText("返回").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("打开单词书").assertExists()
+        rule.onNodeWithText("这是一个首页").assertExists()
     }
 }

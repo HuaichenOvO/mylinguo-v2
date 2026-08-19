@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">mylinguo-v2</string>
+    <string name="home_message">这是一个首页</string>
+    <string name="navigation_home">Home</string>
+    <string name="navigation_word_study">背单词</string>
+    <string name="navigation_profile">Profile</string>
 </resources>

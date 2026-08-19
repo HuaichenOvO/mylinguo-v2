@@ -70,7 +70,7 @@ Sense 1:N SenseObjectKey
 
 ## Android 客户端数据链路与当前原型
 
-- 日期：2026-08-06 确定链路与缓存边界；2026-08-10 在基线 `ab73282` 上校正构建链实测值；2026-08-19 收敛为单 Activity 导航并将最低版本降至 API 24
+- 日期：2026-08-06 确定链路与缓存边界；2026-08-10 在基线 `ab73282` 上校正构建链实测值；2026-08-19 收敛为单 Activity 导航、调整首页入口并将最低版本降至 API 24
 - 状态：离线优先方向为 MVP 已采用；Fragment 单次网络请求为阶段性实现
 
 ### 纠结点与依据
@@ -90,6 +90,9 @@ Sense 1:N SenseObjectKey
 - 当前原型：应用只保留 `MainActivity`，由 `NavHostFragment` 和 XML Navigation Graph 承载首页及
   三个 ComposeView Fragment。导航图声明目的地、参数与返回关系；Fragment 通过 `NavController`
   和 Safe Args 导航，Activity 不再实现单词书业务导航或手写 Fragment 事务。
+- 首页内容区只展示首页文案；自适应导航栏的中间项为“背单词”，当前阶段点击后先进入单词书列表
+  选择学习范围。真正的 `WordStudyFragment` 仍按背词开发计划从具体单词书内容页启动，不能把当前
+  单词书浏览页误认为已经实现的学习 Session。
 - 每个页面的 ViewModel 在首次创建时执行一次 Retrofit `suspend` GET，只返回一份结果，不做轮询、
   长连接或分页流；只有用户点击“重试”才再次发起请求。
 - Retrofit 使用 Gson converter，并通过 Repository 隔离网络层。原型直接把单次网络结果映射为
@@ -105,6 +108,8 @@ Sense 1:N SenseObjectKey
 - Fragment 的 View 可以销毁和重建，但同一 Fragment 实例的 ViewModel 会保留请求结果。
 - 首页、单词书列表、书内列表和详情均为同一导航图中的 Fragment 目的地；系统返回、顶栏返回、
   配置变更后的目的地恢复均以 `NavController` 返回栈为准，不再维护第二套 Activity 导航接口。
+- 顶层“背单词”入口负责把用户带到单词书选择链路；在真正的背词 Fragment 落地前，不新增空壳
+  Session 页面，也不把该入口的业务跳转上移到 `MainActivity`。
 - 空列表、连接失败、超时、非 2xx、404、5xx、JSON/字段异常均必须落入明确兜底状态。
 - 构建链实测值（跑通 `assembleDebug` 后校正）：AGP 9.1.1、Gradle 9.3.1、Compose BOM 2025.12.00、
   Retrofit 3.0.0、Gson 2.14.0；compileSdk 37.1、minSdk 24、targetSdk 37，`sourceCompatibility`

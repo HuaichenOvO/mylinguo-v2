@@ -69,7 +69,7 @@
 
 ## 5. Android · 单词书
 
-已有 `WordBookActivity` 承载的三个 ComposeView Fragment（单词书列表、书内 Entry 列表、Word 全部 Sense），走 Retrofit 单次请求，有 loading/content/empty/error 四态和重试。
+已有唯一 `MainActivity` 的导航图承载首页和三个 ComposeView Fragment（单词书列表、书内 Entry 列表、Word 全部 Sense），首页通过自适应导航栏的“背单词”入口进入单词书列表。数据走 Retrofit 单次请求，有 loading/content/empty/error 四态和重试。
 
 - [ ] `P1` **接入 Room，转为离线优先**。这是 `docs/memory.md` 里的既定方向，当前的直接网络读取是阶段性实现。网络响应事务性写入 Room，UI 只持续观察 Room。改动应集中在 `WordBookRepository`，UI 与 Fragment 导航结构不需要变。
 - [ ] `P1` **音频播放与图片加载**。`SenseObjectKey` 目前只拿到键，无法播放。依赖：section 2 的 URL 生成方案。

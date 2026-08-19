@@ -1,15 +1,16 @@
 package com.kytech.mylinguo.home
 
+import androidx.annotation.StringRes
 import com.kytech.mylinguo.R
 
 /**
  * 首页外壳的三个导航目标。
  */
 enum class AppDestinations(
-    val label: String,
+    @param:StringRes val label: Int,
     val icon: Int,
 ) {
-    HOME("Home", R.drawable.ic_home),
-    FAVORITES("Favorites", R.drawable.ic_favorite),
-    PROFILE("Profile", R.drawable.ic_account_box),
+    HOME(R.string.navigation_home, R.drawable.ic_home),
+    WORD_STUDY(R.string.navigation_word_study, R.drawable.ic_favorite),
+    PROFILE(R.string.navigation_profile, R.drawable.ic_account_box),
 }

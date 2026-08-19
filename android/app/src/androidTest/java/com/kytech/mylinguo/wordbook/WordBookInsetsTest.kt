@@ -38,7 +38,7 @@ class WordBookInsetsTest {
 
     @Test
     fun B6_9_顶栏被系统栏内边距下推() {
-        rule.onNodeWithText("打开单词书").performClick()
+        rule.onNodeWithText("背单词").performClick()
         rule.waitForIdle()
 
         val inset = systemBarTopDp()
