@@ -28,6 +28,7 @@ def test_openapi_contains_expected_contract(client: TestClient) -> None:
         "/api/word-books",
         "/api/word-books/{word_book_id}/words",
         "/api/words/{word_id}/senses",
+        "/api/feed",
     }
     assert expected_paths.issubset(schema["paths"])
     assert "phonetic" in schema["components"]["schemas"]["SenseResponse"]["required"]

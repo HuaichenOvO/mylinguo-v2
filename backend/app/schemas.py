@@ -146,3 +146,25 @@ class WordBookContentsResponse(BaseModel):
 class WordSensesResponse(BaseModel):
     word: WordSummary
     senses: list[SenseResponse] = Field(default_factory=list)
+
+
+class FeedSenseSummary(OrmResponse):
+    id: int
+    definition: str
+    phonetic: str
+    part_of_speech: Optional[str] = None
+    example: Optional[str] = None
+
+
+class FeedVideoItem(BaseModel):
+    id: int
+    object_key: str
+    mime_type: Optional[str] = None
+    word: WordSummary
+    sense: FeedSenseSummary
+
+
+class FeedResponse(BaseModel):
+    items: list[FeedVideoItem] = Field(default_factory=list)
+    next_cursor: Optional[str] = None
+    has_more: bool

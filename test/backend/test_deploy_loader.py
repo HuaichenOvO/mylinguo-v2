@@ -19,7 +19,7 @@ def test_deployment_sample_loader_is_idempotent_and_queryable(
         "senses": 60,
         "word_book_entries": 100,
         "word_book_entry_senses": 116,
-        "sense_object_keys": 4,
+        "sense_object_keys": 64,
     }
     assert all(count == 0 for count in second["created"].values())
 
@@ -58,3 +58,22 @@ def test_deployment_sample_loader_is_idempotent_and_queryable(
     assert set(basic_words) == set(shuffled_words)
     assert basic_words == sorted(basic_words)
     assert basic_words != shuffled_words
+
+    feed_items = []
+    cursor = None
+    while True:
+        params = {"limit": 20}
+        if cursor is not None:
+            params["cursor"] = cursor
+        feed_response = client.get("/api/feed", params=params)
+        assert feed_response.status_code == 200
+        feed_page = feed_response.json()
+        feed_items.extend(feed_page["items"])
+        if not feed_page["has_more"]:
+            break
+        cursor = feed_page["next_cursor"]
+
+    assert len(feed_items) == 60
+    assert len({item["sense"]["id"] for item in feed_items}) == 60
+    assert all(item["object_key"].endswith(".mp4") for item in feed_items)
+    assert all(item["mime_type"] == "video/mp4" for item in feed_items)

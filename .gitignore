@@ -5,3 +5,7 @@
 .pytest_cache/
 __pycache__/
 *.py[cod]
+
+# Local short-video assets are served from here but should not enter Git.
+blobs/*
+!blobs/.gitkeep

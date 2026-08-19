@@ -2,7 +2,7 @@
 
 本文档描述当前可用 API 和命令行调用方式。
 
-登录与鉴权已经可用：`POST /api/auth/login` 换取 Bearer 令牌，`GET /api/users/me` 和 `PATCH /api/users/{user_id}` 需要携带该令牌，且只能修改自己的账号。单词书和单词接口是公开内容，仍不要求用户身份。
+登录与鉴权已经可用：`POST /api/auth/login` 换取 Bearer 令牌，`GET /api/users/me` 和 `PATCH /api/users/{user_id}` 需要携带该令牌，且只能修改自己的账号。Feed、单词书和单词接口是公开内容，仍不要求用户身份。
 
 尚未实现的部分：登录限流、令牌吊销与登出、修改密码、找回密码。
 
@@ -53,6 +53,7 @@ curl -sS http://127.0.0.1:8000/health \
 | `GET` | `/api/word-books` | 获取全部单词书 |
 | `GET` | `/api/word-books/{word_book_id}/words` | 获取一本单词书的全部 Entry、书内学习释义、Word 和 Sense 来源 |
 | `GET` | `/api/words/{word_id}/senses` | 获取一个 Word 的全部 Sense |
+| `GET` | `/api/feed` | 按游标分页获取关联到 Sense 的短视频 Feed |
 
 ## 鉴权
 
@@ -291,6 +292,74 @@ curl -sS http://127.0.0.1:8000/api/words/1/senses \
 ```
 
 此接口返回 Word 的全部 Sense，不受 WordBook 收录范围限制。Word 不存在时返回 `404`。
+
+## 短视频 Feed
+
+视频文件放在项目根目录的 `blobs/` 下；数据库中的 `SenseObjectKey.object_key` 保存相对该目录的
+路径，不包含 `blobs/` 前缀。例如文件 `blobs/nz98f0j0c.mp4` 对应：
+
+```text
+object_key = nz98f0j0c.mp4
+object_type = video
+mime_type = video/mp4
+```
+
+视频关联的是具体 `Sense`，再通过 Sense 得到所属 `Word`。一个 Sense 可以有多个视频，每个视频是
+一个 Feed item。MP4 文件不会被塞进 Feed JSON；响应只返回用于定位媒体文件的 `object_key`。
+
+首次请求：
+
+```bash
+curl -sS 'http://127.0.0.1:8000/api/feed?limit=10' \
+  | python3 -m json.tool --no-ensure-ascii
+```
+
+成功返回 `200`：
+
+```json
+{
+  "items": [
+    {
+      "id": 21,
+      "object_key": "nz98f0j0c.mp4",
+      "mime_type": "video/mp4",
+      "word": {
+        "id": 7,
+        "text": "bank",
+        "normalized_text": "bank",
+        "language_code": "en"
+      },
+      "sense": {
+        "id": 11,
+        "definition": "银行；金融机构",
+        "phonetic": "/bæŋk/",
+        "part_of_speech": "noun",
+        "example": "I need to go to the bank."
+      }
+    }
+  ],
+  "next_cursor": "djE6MjE",
+  "has_more": true
+}
+```
+
+继续请求时原样回传 `next_cursor`：
+
+```bash
+curl -sS 'http://127.0.0.1:8000/api/feed?limit=10&cursor=djE6MjE' \
+  | python3 -m json.tool --no-ensure-ascii
+```
+
+- `limit` 默认 10，允许 1～20；超出范围返回 `422`。
+- `cursor` 是不透明游标，客户端不得解析或自行构造；无效时返回 `400`。
+- `has_more=true` 时 `next_cursor` 非空；`has_more=false` 表示当前已经到末尾，此时
+  `next_cursor=null`。
+- 当前按视频对象 ID 稳定升序读取，属于可复现的 MVP 内容流，不代表推荐排序。
+- API 不返回绝对 `video_url`；媒体地址的解析不属于本接口契约。
+
+前端建议首屏请求 10 条，只立即加载当前视频，并预加载下一条视频文件；滑到当前批次剩余约 3 条时，
+携带 `next_cursor` 请求下一页并追加到列表。同一时刻只发一个下一页请求，失败时保留当前内容并允许
+重试。这个场景不需要 WebSocket 或 SSE：它们不会降低 MP4 流量，反而会增加断线恢复与去重复杂度。
 
 ## Meta 接口
 
