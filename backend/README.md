@@ -9,8 +9,12 @@
 ```bash
 source backend/.venv/bin/activate
 pip install -r backend/requirements.txt
-python backend/manage.py serve --reload
+scripts/start_backend.sh
 ```
+
+Android debug 包可在 Android Studio 顶部运行配置中选择 `Install Debug` 安装。
+该配置只执行 `:app:installDebug`，不会启动后端；后端需在项目根目录手动运行
+`scripts/start_backend.sh`。
 
 API 文档位于 <http://127.0.0.1:8000/docs>。SQLite 数据文件会自动创建在
 `backend/data/app.db`。
