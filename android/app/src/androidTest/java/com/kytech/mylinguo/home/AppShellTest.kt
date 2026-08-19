@@ -30,13 +30,13 @@ class AppShellTest {
     @Test
     fun B5_9_导航项布局匹配当前窗口宽度() {
         val root = rule.onRoot().getBoundsInRoot()
-        val home = rule.onNodeWithText("Home").getBoundsInRoot()
-        val profile = rule.onNodeWithText("Profile").getBoundsInRoot()
+        val home = rule.onNodeWithText("首页").getBoundsInRoot()
+        val me = rule.onNodeWithText("我的").getBoundsInRoot()
 
         if (root.width.value >= 600f) {
             assertTrue(
-                "展开宽度下期望垂直堆叠，实际 home=$home profile=$profile",
-                profile.top > home.bottom,
+                "展开宽度下期望垂直堆叠，实际 home=$home me=$me",
+                me.top > home.bottom,
             )
             assertTrue(
                 "展开宽度下期望位于左半侧，实际 home=$home root=$root",
@@ -44,8 +44,8 @@ class AppShellTest {
             )
         } else {
             assertTrue(
-                "紧凑宽度下期望水平排列，实际 home=$home profile=$profile",
-                profile.left > home.right,
+                "紧凑宽度下期望水平排列，实际 home=$home me=$me",
+                me.left > home.right,
             )
             assertTrue(
                 "紧凑宽度下期望位于屏幕底部，实际 home=$home root=$root",
@@ -55,14 +55,26 @@ class AppShellTest {
     }
 
     @Test
-    fun B5_9_三个导航项都存在() {
-        rule.onNodeWithText("Home").assertIsDisplayed()
+    fun B5_9_四个导航项都存在且文案对齐() {
+        rule.onNodeWithText("首页").assertIsDisplayed()
+        rule.onNodeWithText("探索").assertIsDisplayed()
         rule.onNodeWithText("背单词").assertIsDisplayed()
-        rule.onNodeWithText("Profile").assertIsDisplayed()
+        rule.onNodeWithText("我的").assertIsDisplayed()
     }
 
     @Test
     fun B5_10_首页显示固定文案() {
+        rule.onNodeWithText("这是一个首页").assertIsDisplayed()
+    }
+
+    @Test
+    fun B5_10_探索和我的暂为空入口() {
+        rule.onNodeWithText("探索").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("这是一个首页").assertIsDisplayed()
+
+        rule.onNodeWithText("我的").performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("这是一个首页").assertIsDisplayed()
     }
 

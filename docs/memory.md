@@ -90,9 +90,10 @@ Sense 1:N SenseObjectKey
 - 当前原型：应用只保留 `MainActivity`，由 `NavHostFragment` 和 XML Navigation Graph 承载首页及
   三个 ComposeView Fragment。导航图声明目的地、参数与返回关系；Fragment 通过 `NavController`
   和 Safe Args 导航，Activity 不再实现单词书业务导航或手写 Fragment 事务。
-- 首页内容区只展示首页文案；自适应导航栏的中间项为“背单词”，当前阶段点击后先进入单词书列表
-  选择学习范围。真正的 `WordStudyFragment` 仍按背词开发计划从具体单词书内容页启动，不能把当前
-  单词书浏览页误认为已经实现的学习 Session。
+- 首页内容区只展示首页文案；自适应导航栏依次为“首页”“探索”“背单词”“我的”，其中“探索”
+  和“我的”当前为空入口，“背单词”点击后先进入单词书列表选择学习范围。真正的
+  `WordStudyFragment` 仍按背词开发计划从具体单词书内容页启动，不能把当前单词书浏览页误认为
+  已经实现的学习 Session。
 - 每个页面的 ViewModel 在首次创建时执行一次 Retrofit `suspend` GET，只返回一份结果，不做轮询、
   长连接或分页流；只有用户点击“重试”才再次发起请求。
 - Retrofit 使用 Gson converter，并通过 Repository 隔离网络层。原型直接把单次网络结果映射为

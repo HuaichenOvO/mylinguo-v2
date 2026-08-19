@@ -62,7 +62,8 @@ internal fun HomeScreen(onOpenWordBook: () -> Unit) {
                     onClick = {
                         when (destination) {
                             AppDestinations.HOME,
-                            AppDestinations.PROFILE -> Unit
+                            AppDestinations.EXPLORE,
+                            AppDestinations.ME -> Unit
 
                             AppDestinations.WORD_STUDY -> onOpenWordBook()
                         }
