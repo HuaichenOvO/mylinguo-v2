@@ -1,7 +1,7 @@
 /**
  * 验证行为边界 B1.1、B1.2、B1.5-B1.7 与 B2.1：单次请求 ViewModel 的请求生命周期。
  *
- * 核心约束（docs/memory.md:113）：首次创建只发一次请求，只有「重试」才再发；
+ * 核心约束（docs/memory/android-wordbook.md）：首次创建只发一次请求，只有「重试」才再发；
  * 请求在途时重复重试被忽略；CancellationException 不得落为 Error 态。
  * B1.3（View 重建）、B1.4（旋转）、B1.8（进程死亡）需真机，属批 2。
  */

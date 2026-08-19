@@ -3,7 +3,7 @@
 MVP uses a signed token with no server-side record, so a token stays valid
 until it expires. Revoking a single token, forcing a logout or invalidating
 tokens after a password change is therefore not possible without adding a
-denylist; see `docs/memory.md` for that trade-off.
+denylist; see `docs/memory/backend-user.md` for that trade-off.
 """
 
 import os

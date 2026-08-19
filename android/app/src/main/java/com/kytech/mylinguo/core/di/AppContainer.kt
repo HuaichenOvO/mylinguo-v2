@@ -11,7 +11,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 /**
  * 应用级依赖容器。
  *
- * 当前为手写实现，后续替换为 Hilt Module（见 docs/memory.md 的 Android 客户端主链路决策）。
+ * 当前为手写实现，后续替换为 Hilt Module（见 docs/memory/android-wordbook.md 的客户端主链路决策）。
  * 声明为接口，以便 instrumented 测试在启动 Activity 前替换为携带假数据的实现。
  */
 interface AppContainer {
